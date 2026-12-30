@@ -18,6 +18,8 @@ python3 -m venv .venv && .venv/bin/pip install .
 .venv/bin/firstfork demo --html report.html
 ```
 
+If Python says that `ensurepip` is not available (Debian, Ubuntu, WSL), run `sudo apt install python3-venv` first.
+
 The bundled example has 8 runs per version of a recipe agent on 10 requests. In version B the model often forgets the
 time limit. The runs come from a scripted model, not a real one. The command exits with code 1, because B is worse.
 
