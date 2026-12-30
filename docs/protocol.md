@@ -100,3 +100,7 @@ All of these were made before any held-out result was produced.
    same main number. The comparison code stays as it was for the scripted held-out results. A failure of the model
    server stops the collection and is not saved as a run. The live development set (12 clean, 6 per fault) only checks
    that the pipeline works.
+7. **The repeated-search fault is unfair to Shadow**, found on live development data. When B asks for the same search
+   twice, either copy can be called the extra one. Our true step is the second copy; Shadow usually names the first and
+   is counted wrong. This fault is only in the development set, so held-out numbers are not affected, and no
+   development number for Shadow is quoted in the report.
