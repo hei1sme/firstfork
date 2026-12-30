@@ -45,7 +45,11 @@ def connect() -> psycopg.Connection:
 
 
 def database() -> Iterator[psycopg.Connection]:
-    """One connection and one transaction per request: saved on success, undone on error."""
+    """One connection and one transaction per request, undone on error.
+
+    FastAPI runs the code after `yield` only when the response is already on its way. So handlers that write
+    must commit themselves, or a client could ask for a new row before it is saved.
+    """
     with connect() as con:
         yield con
 
@@ -112,6 +116,7 @@ def add_run_set(new: NewRunSet, con: Database) -> dict:
             cur.executemany(f"INSERT INTO runs (run_set_id, {COLUMNS}) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)", rows)
     except psycopg.DataError as e:  # for example a NUL character or a number that does not fit
         raise HTTPException(422, "PostgreSQL cannot store a value in this file") from e
+    con.commit()
     return {"id": set_id, "runs": len(runs)}
 
 
@@ -134,6 +139,7 @@ def add_comparison(new: NewComparison, con: Database) -> dict:
         "INSERT INTO comparisons (name, a, b, report) VALUES (%s, %s, %s, %s) RETURNING id",
         (new.name, new.a, new.b, Json(report)),
     ).fetchone()
+    con.commit()
     return {"id": row["id"], "report": report}
 
 

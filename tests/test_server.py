@@ -1,6 +1,8 @@
 """Needs a PostgreSQL it may write to: set TEST_DATABASE_URL. Skipped without it; CI always sets it."""
 
 import os
+import threading
+import time
 
 import pytest
 
@@ -61,3 +63,27 @@ def test_unknown_ids_and_bad_settings(client):
 def test_page_and_health(client):
     assert "firstfork" in client.get("/").text
     assert client.get("/healthz").json() == {"ok": True}
+
+
+def test_a_new_comparison_can_be_read_at_once(client):
+    """Over a real socket. The test client waits for the whole request, which once hid a late commit."""
+    import httpx
+    import uvicorn
+
+    from firstfork.server import app
+
+    server = uvicorn.Server(uvicorn.Config(app, port=0, log_level="error"))
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    while not server.started:
+        time.sleep(0.05)
+    port = server.servers[0].sockets[0].getsockname()[1]
+    a = upload(client, "search").json()["id"]
+    try:
+        with httpx.Client(base_url=f"http://127.0.0.1:{port}") as http:
+            for _ in range(15):
+                made = http.post("/api/comparisons", json={"name": "x", "a": a, "b": a})
+                assert http.get(f"/api/comparisons/{made.json()['id']}").status_code == 200
+    finally:
+        server.should_exit = True
+        thread.join(5)
