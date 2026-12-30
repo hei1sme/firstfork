@@ -1,3 +1,5 @@
+![firstfork: two agent versions share three steps, then part at the first fork](docs/cover.png)
+
 # firstfork
 
 You changed a prompt, a model or a tool. Is the agent worse now, and where did it start to behave differently?
