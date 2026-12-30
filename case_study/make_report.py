@@ -157,6 +157,7 @@ def values() -> dict[str, str]:
         out |= {f"{name}:faults{n}": by_fault(result, n) for n in result["by_trials"]}
         out[f"{name}:pairs"] = str(result["pairs"])
         out[f"{name}:mismatch-false-alarm"] = pct(result["single_pair_baselines"]["first_mismatch"]["false_alarm"])
+        out[f"{name}:mismatch-exact"] = pct(result["single_pair_baselines"]["first_mismatch"]["exact_step"]["value"])
         steady = band(result, 0.9, 1.01)
         out[f"{name}:steady5"] = pct(sum(p["exact"]["5"] for p in steady) / len(steady))
         out[f"{name}:steady-pairs"] = str(len(steady))
