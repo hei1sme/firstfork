@@ -34,7 +34,12 @@ def make_log(folder, y, fmt):
     for _ in range(4):
         outputs.append(ModelOutput.for_tool_call("mockllm/model", "add", {"x": 1, "y": y}))
         outputs.append(ModelOutput.from_content("mockllm/model", "The answer is 3"))
-    task = Task([Sample("1+2?", target="3", id="sum")], [use_tools(add()), generate()], includes(), epochs=4)
+    task = Task(
+        dataset=[Sample("1+2?", target="3", id="sum")],
+        solver=[use_tools(add()), generate()],
+        scorer=includes(),
+        epochs=4,
+    )
     model = get_model("mockllm/model", custom_outputs=outputs)
     log = eval(task, model=model, log_dir=str(folder), log_format=fmt, display="none", max_samples=1)[0]
     assert log.status == "success"

@@ -107,6 +107,7 @@ on your machine only. Set `WEB_PORT` or `DB_PORT` if 8020 or 5432 is taken.
 - Built for runs of up to about 100 steps. Aligning grows with the square of the length: ten all-different runs of
   100 steps took about 7 seconds on a busy laptop.
 - Conclusions are about the scenarios you ran, not about ones you did not.
+- Reading Inspect logs was checked with version 0.3.299 and logs made by its mock model, not with logs from real evaluations.
 - The evaluation uses faults injected by the author into one small agent. They are not natural regressions.
 
 ## Related work
