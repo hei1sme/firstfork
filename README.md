@@ -144,4 +144,6 @@ docker compose up -d db          # the server tests need a database they may wri
 TEST_DATABASE_URL=postgresql://firstfork:firstfork@127.0.0.1:5432/firstfork .venv/bin/pytest tests/test_server.py
 ```
 
-To repeat the evaluation, see [case_study/README.md](case_study/README.md). MIT license.
+To repeat the evaluation, see [case_study/README.md](case_study/README.md).
+
+Built by [Le Nguyen Gia Hung](https://heiisme.me) with Claude as a coding assistant. MIT license.
