@@ -3,6 +3,9 @@
 python collect.py scripted --noise 0.2     no model needed, about a minute
 python collect.py live --temperature 0.7   a real model; reads LLM_BASE_URL and LLM_MODEL
 
+Live runs are slow, so each finished one is appended to progress.ndjson. `--minutes 5` stops after about five
+minutes; the same command then continues where it stopped, and writes the traces once every run is there.
+
 The scripted model follows the script of each scenario and drives the real agent loop, tools and database.
 Its noise is a stand-in for a real model's: with probability `noise` per call it words a limit or an
 ingredient list differently, and with half that probability it opens a recipe nobody asked for.
@@ -16,7 +19,7 @@ import random
 import tempfile
 import time
 from collections import defaultdict
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from pathlib import Path
 
 import faults
@@ -114,10 +117,15 @@ class Live:
                 seed=self.seed,
                 max_tokens=1024,
             )
-        except openai.OpenAIError as e:
-            raise ProviderError(type(e).__name__) from e
+        except (openai.APIConnectionError, openai.InternalServerError) as e:
+            # Our server failed, not the agent. Stop: such a run must never count as agent behaviour.
+            raise RuntimeError(f"model server problem: {type(e).__name__}") from e
+        except openai.APIStatusError as e:
+            raise ProviderError(f"The model provider returned HTTP {e.status_code}.") from e
         self.tokens += response.usage.total_tokens
         said = response.choices[0].message
+        if response.choices[0].finish_reason == "length" and not said.tool_calls:
+            raise ProviderError("The model's reply was cut off before it finished.")
         message = {"role": "assistant", "content": said.content or ""}
         if said.tool_calls:
             message["tool_calls"] = [
@@ -212,17 +220,42 @@ def run_once(job: tuple) -> tuple[dict, tuple | None, str | None]:
     return run.to_dict(), fault.fired if fault else None, reason
 
 
-def collect(kind: str, level: float, versions: dict[str | None, list[tuple[str, int]]], seed: int, workers: int):
-    """versions maps a fault name (None for the clean agent) to the (scenario, trial) pairs to run."""
-    jobs = [(s, t, fault, kind, level, seed) for fault, pairs in versions.items() for s, t in pairs]
+def group(jobs: list[tuple], results) -> dict:
+    """Per version: its runs, and for each scenario and trial the step where the fault fired."""
     out = defaultdict(lambda: ([], defaultdict(dict)))
-    with ProcessPoolExecutor(workers) as pool:
-        for job, (run, fired, _reason) in zip(jobs, pool.map(run_once, jobs, chunksize=4), strict=True):
-            runs, truth = out[job[2]]
-            runs.append(Run(**{**run, "steps": [Step(**s) for s in run["steps"]]}))
-            if fired:
-                truth[job[0]][job[1]] = fired
+    for job, (run, fired, _reason) in zip(jobs, results, strict=True):
+        runs, truth = out[job[2]]
+        runs.append(Run(**{**run, "steps": [Step(**s) for s in run["steps"]]}))
+        if fired:
+            truth[job[0]][job[1]] = fired
     return out
+
+
+def collect_live(jobs: list[tuple], workers: int, minutes: float, saved: Path) -> list | None:
+    """Run what is missing until the time is up. Returns every result in job order, or None if some are missing."""
+    done = {}
+    if saved.exists():
+        for line in saved.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line)
+            done[tuple(row["job"])] = row["result"]
+    # All versions of trial 0 first, then trial 1, so that a slow drift of the machine reaches every version.
+    todo = sorted((j for j in jobs if j not in done), key=lambda j: j[1])
+    until = time.monotonic() + minutes * 60
+    with ProcessPoolExecutor(workers) as pool, saved.open("a", encoding="utf-8") as file:
+        waiting = {}
+        while todo or waiting:
+            while todo and len(waiting) < workers and time.monotonic() < until:
+                job = todo.pop(0)
+                waiting[pool.submit(run_once, job)] = job
+            if not waiting:
+                break
+            for future in wait(waiting, return_when=FIRST_COMPLETED).done:
+                job = waiting.pop(future)
+                done[job] = future.result()
+                file.write(json.dumps({"job": job, "result": done[job]}, ensure_ascii=False) + "\n")
+                file.flush()
+    print(f"{sum(j in done for j in jobs)}/{len(jobs)} live runs saved")
+    return None if todo else [done[j] for j in jobs]
 
 
 def main() -> None:
@@ -237,17 +270,26 @@ def main() -> None:
     p.add_argument("--scenarios", nargs="*", help="only these scenarios")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--minutes", type=float, default=float("inf"), help="live only: stop starting runs after this")
     p.add_argument("--out", type=Path, required=True)
     o = p.parse_args()
     level = o.temperature if o.kind == "live" else o.noise
     names = [s.id for s in SPLITS[o.split] if not o.scenarios or s.id in o.scenarios]
-    group = faults.DEVELOPMENT if o.split == "development" else faults.HELD_OUT
-    chosen = o.faults if o.faults is not None else [f.__name__ for f in group]
+    of_split = faults.DEVELOPMENT if o.split == "development" else faults.HELD_OUT
+    chosen = o.faults if o.faults is not None else [f.__name__ for f in of_split]
     versions = {None: [(s, t) for s in names for t in range(o.clean_trials)]}
     versions |= {f: [(s, t) for s in names for t in range(o.fault_trials)] for f in chosen}
     o.out.mkdir(parents=True, exist_ok=True)
+    jobs = [(s, t, fault, o.kind, level, o.seed) for fault, pairs in versions.items() for s, t in pairs]
+    if o.kind == "live":
+        results = collect_live(jobs, o.workers, o.minutes, o.out / "progress.ndjson")
+        if results is None:
+            return
+    else:
+        with ProcessPoolExecutor(o.workers) as pool:
+            results = list(pool.map(run_once, jobs, chunksize=4))
     truths = {}
-    for fault, (runs, truth) in collect(o.kind, level, versions, o.seed, o.workers).items():
+    for fault, (runs, truth) in group(jobs, results).items():
         (o.out / f"{fault or 'clean'}.jsonl").write_text(dump_jsonl(runs), encoding="utf-8")
         passed = sum(r.outcome == "pass" for r in runs)
         print(f"{fault or 'clean':18} {passed}/{len(runs)} passed, fault fired in {sum(map(len, truth.values()))} runs")
