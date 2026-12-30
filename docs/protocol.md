@@ -1,0 +1,78 @@
+# Evaluation protocol
+
+Written before the comparison code and before any scoring run. Changes made later are listed at the end.
+
+## Research question
+
+How many repeated trials do you need before you can say that one version of an agent behaves differently
+from another, or worse, and at which step it first departs?
+
+Sub-questions:
+
+1. How do detection and step accuracy change with trials per version, and with how often the fault fires?
+2. How often does the tool report a difference when both versions are identical?
+3. Does comparing steps find a fault with fewer trials than comparing pass or fail alone?
+
+The answer to 3 may be no.
+
+## Terms
+
+- **Run**: one execution of one scenario by one version. **Trial**: a repeat of the same scenario.
+- **Step**: one tool call, or the reply or error that ends a turn. Steps count from 1 across the conversation.
+- **Field**: what differs at a step. `extra` (a step the other version does not have), `name` (which tool, or no
+  tool), `args`, or `result` (status and returned data).
+- **True step**: the step where the injected fault first changed something the trace records. The fault
+  injector logs it when it fires; nobody labels it afterwards. If trials of a pair fire at different steps, the
+  most common one is the truth.
+
+## Metrics
+
+For every (fault, scenario) pair where the fault fired in at least one trial, and n trials per version:
+
+| Metric | Definition |
+|---|---|
+| Detection rate | Share of pairs where a change is reported at level 0.05 |
+| Exact step | Share of **all** pairs where the reported step equals the true step. A missed fault counts as wrong. |
+| Exact step when detected | The same, over detected pairs only |
+| Within one step | Share of all pairs where the reported step is at most one away |
+| False alarm, per scenario | Share of A-versus-A comparisons of one scenario that report a change |
+| False alarm, per suite | Share of A-versus-A comparisons of all scenarios that report a change |
+| Outcome-only detection | Share of pairs where a one-sided Fisher test on pass or fail reaches 0.05 |
+
+n is 2, 3, 4, 5, 6, 8 and 10. Each value averages repeated random draws of n trials per version.
+
+**Main number, fixed now:** exact step over all held-out pairs at n = 5, reported next to the per-scenario false
+alarm rate at n = 5.
+
+## Baselines
+
+- **First mismatch on one pair**: one random A run and one random B run; the first position where name,
+  arguments or result differ.
+- **Shadow** (`shadow-diff`, Apache-2.0): its own `first_divergence` on the same single pairs. It compares model
+  turns, so it is scored only on faults visible in a model turn (`extra`, `name`, `args`).
+
+Both use one run per version, so their rates do not depend on n.
+
+## Development and held-out data
+
+Whole scenarios and whole fault types are held out, not only random seeds.
+
+| | Development | Held out |
+|---|---|---|
+| Scenarios | 10 | 20 |
+| Fault types | search ignores the calorie limit; time limit dropped; repeated search | skipped call; wrong tool; intermittent tool error; wrong figure in a result; lost ingredient; wrong day in a plan; wrong number in the reply |
+
+Settings may be changed after looking at development results. Held-out results are produced once the settings are
+frozen. If anything changes after that, it is recorded below together with both sets of results.
+
+The wrong-number-in-reply fault changes no recorded step. The step comparison should miss it, and it is included
+to show that.
+
+## What this cannot show
+
+Injected faults are not natural regressions. They are chosen by the author, usually affect one step, and may be
+easier or harder to find than real ones.
+
+## Changes after this version
+
+None yet.
