@@ -93,3 +93,10 @@ All of these were made before any held-out result was produced.
    version; it was stopped before it printed or saved anything, and this change was made without seeing any of it.
 5. The clean agent gets five times as many draws as each fault, because false alarms are rare and need more
    draws to measure.
+6. **Live runs**, written after 20 live development runs used only to measure speed, and before any live held-out run.
+   Model `google/gemma-4-e4b` in LM Studio, temperature 0.7, a different seed for every run, four requests at a time.
+   All 20 held-out scenarios and all seven held-out faults, with 24 clean runs and 12 runs per fault for each scenario
+   (the scripted pools were 40 and 20) because one laptop GPU makes them slow. Same sizes, 40 draws, same metrics and
+   same main number. The comparison code stays as it was for the scripted held-out results. A failure of the model
+   server stops the collection and is not saved as a run. The live development set (12 clean, 6 per fault) only checks
+   that the pipeline works.
