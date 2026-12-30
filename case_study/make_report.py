@@ -83,11 +83,15 @@ def by_fault(result: dict, n: str = "5") -> str:
 BANDS = [("90% or more", 0.9, 1.01), ("50% to 89%", 0.5, 0.9), ("under 50%", 0.0, 0.5)]
 
 
+def band(result: dict, low: float, high: float) -> list[dict]:
+    return [p for p in result["each_pair"] if low <= p["fired_share"] < high and p["field"] != "reply text"]
+
+
 def by_firing(result: dict) -> str:
     """How often the fault really happened in B's runs decides how many trials are needed."""
     rows = []
     for label, low, high in BANDS:
-        mine = [p for p in result["each_pair"] if low <= p["fired_share"] < high and p["field"] != "reply text"]
+        mine = band(result, low, high)
         row = [label, str(len(mine))]
         for n in ("4", "5", "8", "10"):
             row.append(pct(sum(p["exact"][n] for p in mine) / len(mine)) if mine else "n/a")
@@ -153,6 +157,9 @@ def values() -> dict[str, str]:
         out |= {f"{name}:faults{n}": by_fault(result, n) for n in result["by_trials"]}
         out[f"{name}:pairs"] = str(result["pairs"])
         out[f"{name}:mismatch-false-alarm"] = pct(result["single_pair_baselines"]["first_mismatch"]["false_alarm"])
+        steady = band(result, 0.9, 1.01)
+        out[f"{name}:steady5"] = pct(sum(p["exact"]["5"] for p in steady) / len(steady))
+        out[f"{name}:steady-pairs"] = str(len(steady))
         for n, r in result["by_trials"].items():
             for key in ("detection", "exact_step", "outcome_only_detection"):
                 out[f"{name}:{key}{n}"] = pct(r[key]["value"])

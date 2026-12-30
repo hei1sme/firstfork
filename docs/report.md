@@ -1,0 +1,236 @@
+# How many trials before you can say version B departs from version A?
+
+Technical report for firstfork 0.1.0, 2026-12-30. Every result number is filled in by
+[`make_report.py`](../case_study/make_report.py) from the files in [`case_study/results`](../case_study/results).
+
+**Status: these results come from a scripted model, not a real one.** It drives the real agent loop, tools and
+database, but its choices and its noise are invented. Runs with a live model are planned and not yet collected.
+
+## Short answer
+
+- For **one scenario**, four trials per version is the least that can flag anything, and it is enough only if the
+  change happens every time. A change that hits half of B's runs needs about <!--plan50-->12<!--/-->; one that hits 10% needs
+  about <!--plan10-->78<!--/-->.
+- For **a suite of 20 scenarios**, three trials per version were enough to notice that *something* changed, in at
+  least 90% of draws, for every fault that altered a step. Locating it in a given scenario still took more.
+- **When firstfork named a step, it was almost always right** (<!--scripted-heldout-noise0.2:exact_when_detected5-->97.8%<!--/--> at five trials). Its
+  weakness is silence: at five trials it said nothing for most fault and scenario pairs. Most of those faults happened
+  only in some runs. Where the fault happened in at least 90% of runs, it found the exact step <!--scripted-heldout-noise0.2:steady5-->98%<!--/--> of the time.
+- **It does not always beat pass or fail alone.** Across the whole suite, pass or fail noticed every fault its check can
+  see at two trials, earlier than the steps did. Steps add the location, and the faults that the check cannot see.
+
+## Question
+
+An agent gives different runs for the same request, so one run of each version cannot show whether a change made it
+worse. We ask how many repeated trials are needed to say that B behaves differently or worse, and at which step it
+first departs. The three sub-questions and all metrics were [written down](protocol.md) before the code.
+
+## Method
+
+1. **Align.** Each run becomes a list of steps: tool name, arguments, result, and the way each turn ends. All runs of a
+   scenario, from both versions, are aligned to the run closest to all others (Needleman-Wunsch). The versions' labels
+   are not used, so swapping labels cannot change the alignment.
+2. **Measure.** For each step and field, the gap is the total variation distance between A's and B's values: 0 when both
+   show the same mix, 1 when they share nothing.
+3. **Test.** The version labels are shuffled, in every possible way for up to six trials per version and 4,999 random
+   ways above that. Each field is scored against its own spread, so a field that varies within a version needs a larger
+   gap. The Westfall-Young min-p method corrects for looking at many fields.
+4. **Locate.** The first field, in step order, with corrected p of at most 0.05 is the reported fork.
+5. **Suite.** Fisher's method combines the scenarios, again by shuffling labels inside each one.
+6. **Outcome.** Pass rates are compared with a one-sided permutation test inside scenarios. "Not worse" needs Newcombe's
+   90% interval to exclude a drop larger than the accepted margin. Everything else is "not enough evidence".
+
+### Experiment
+
+The agent is [`nutritrack-agent-lab`](https://github.com/hei1sme/nutritrack-agent-lab): four tools over 24 synthetic
+recipes. It gets 30 conversations with pass or fail checks. Ten faults were injected, one at a time. Three faults and
+ten conversations were for development; the other seven faults and 20 conversations were held out.
+
+The scripted model rewords a limit or reorders ingredients with probability 0.2 per item, and opens a recipe nobody
+asked for with probability 0.1 after a search. Results for noise 0 and 0.4 are below. Each fault records the step where
+it first changed something, which gives the true answer without hand labels.
+
+## Results on held-out faults
+
+### One scenario at a time
+
+<!--scripted-heldout-noise0.2:trials-->
+| Trials per version | Detected | Exact step | Pass/fail alone | False alarm, scenario | False alarm, suite |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2 | 0% | 0% (0% to 0%) | 0% | 0.0% | 3.5% |
+| 3 | 0% | 0% (0% to 0%) | 21% | 0.0% | 3.5% |
+| 4 | 25% | 25% (18% to 32%) | 19% | 0.4% | 5.5% |
+| 5 | 38% | 37% (29% to 46%) | 26% | 1.1% | 4.0% |
+| 6 | 36% | 35% (27% to 44%) | 32% | 0.3% | 4.0% |
+| 8 | 53% | 52% (44% to 60%) | 41% | 1.2% | 5.5% |
+| 10 | 64% | 63% (54% to 71%) | 47% | 1.5% | 4.5% |
+<!--/-->
+
+Averages over <!--scripted-heldout-noise0.2:pairs-->82<!--/--> fault and scenario pairs, 40 random draws each; false alarms use 200 draws of two
+groups from the same clean agent. Ranges are 95% bootstrap intervals over pairs. "Pass/fail alone" is a one-sided Fisher
+test, which can reach 0.05 with three trials, while the two-sided step test needs four.
+
+Detection does not rise smoothly: six trials did no better than five. With few trials only a few p-values are
+possible. If A never varies, a fault must appear in at least four of B's five runs, or five of six, to reach 0.05.
+
+### How often the fault happens matters most
+
+<!--scripted-heldout-noise0.2:firing-->
+| Fault happened in | Pairs | 4 trials | 5 trials | 8 trials | 10 trials |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 90% or more | 18 | 81% | 98% | 99% | 99% |
+| 50% to 89% | 35 | 15% | 34% | 64% | 84% |
+| under 50% | 29 | 2% | 4% | 8% | 15% |
+<!--/-->
+
+Share of draws with the exact step. Many held-out pairs are hard in this sense. Some faults act in only 50% to 70% of runs by design. Others can act only
+when the scripted model makes an unrequested call, which is rare.
+
+The same relation, calculated for the best case where A never varies:
+
+<!--planning-->
+| B goes wrong in | Trials per version for an 80% chance |
+| --- | ---: |
+| 100% | 4 |
+| 90% | 5 |
+| 70% | 8 |
+| 50% | 12 |
+| 30% | 21 |
+| 20% | 39 |
+| 10% | 78 |
+<!--/-->
+
+`firstfork plan --rate 0.5` prints this for any rate.
+
+### Per fault, at five trials
+
+<!--scripted-heldout-noise0.2:faults5-->
+| Fault | Scenarios | Detected | Exact step | Pass/fail alone | Suite test on steps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Loses an ingredient, 50% of runs | 16 | 27% | 26% | 14% | 100% |
+| Skips a lookup, 70% of runs | 18 | 28% | 28% | 29% | 100% |
+| Tool fails, 50% of runs | 20 | 19% | 19% | 8% | 100% |
+| Plans the wrong day | 4 | 100% | 99% | 100% | 100% |
+| Wrong figure in a result | 16 | 40% | 37% | 0% | 100% |
+| Wrong figure in the reply | 15 | 2% | 0% | 53% | 10% |
+| Calls the wrong tool | 8 | 98% | 97% | 100% | 100% |
+<!--/-->
+
+### The whole suite
+
+<!--scripted-heldout-noise0.2:suite-->
+| Fault | Steps, n=2 | Steps, n=3 | Steps, n=4 | Steps, n=5 | Pass/fail, n=2 | Pass/fail, n=3 | Pass/fail, n=4 | Pass/fail, n=5 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Loses an ingredient, 50% of runs | 52% | 90% | 100% | 100% | 100% | 100% | 100% | 100% |
+| Skips a lookup, 70% of runs | 48% | 98% | 100% | 100% | 100% | 100% | 100% | 100% |
+| Tool fails, 50% of runs | 65% | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
+| Plans the wrong day | 32% | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
+| Wrong figure in a result | 80% | 100% | 100% | 100% | 0% | 0% | 0% | 0% |
+| Wrong figure in the reply | 0% | 2% | 0% | 10% | 100% | 100% | 100% | 100% |
+| Calls the wrong tool | 85% | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
+| *No fault (false alarms)* | 3.5% | 3.5% | 5.5% | 4.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+<!--/-->
+
+The left half is the share of draws where the step test noticed a change. The right half is the share where pass or
+fail gave the verdict "worse".
+
+- Pass or fail noticed six of the seven faults at two trials, before the step test did.
+- **Wrong figure in a result** is the case for looking at steps. The agent's check never notices it, and the
+  verdict at three trials or more was "not worse". The step test found it every time.
+- **Wrong figure in the reply** is the opposite. No step changes, so the step test stays near its false alarm rate, as
+  the protocol predicted. Only the check notices it.
+
+### Against comparing one pair of runs
+
+<!--scripted-heldout-noise0.2:baselines-->
+| Method | Exact step, all faults | Exact step, faults in a model turn | False alarm |
+| --- | ---: | ---: | ---: |
+| firstfork, 5 runs per version | 37% | 45% | 1.1% |
+| First mismatch, 1 run per version | 49% | 48% | 51.0% |
+| Shadow 3.2.5 first divergence, 1 run per version | not scored | 48% | 51.0% |
+<!--/-->
+
+The baselines use one run per version and firstfork uses five, so this is not a contest at equal cost. A
+single pair names the right step slightly more often, because it always answers. It also "finds" a difference in
+<!--scripted-heldout-noise0.2:mismatch-false-alarm-->51%<!--/--> of comparisons between two runs of the *same* version.
+
+Shadow's `first_divergence` compares two traces by design and is one part of a larger tool, so this
+says nothing about the rest of it. It received the same steps without results, since it reads model turns. Its answer
+counted as right if either side's turn matched.
+
+### Other noise levels
+
+No noise:
+
+<!--scripted-heldout-noise0:trials-->
+| Trials per version | Detected | Exact step | Pass/fail alone | False alarm, scenario | False alarm, suite |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2 | 0% | 0% (0% to 0%) | 0% | 0.0% | 0.0% |
+| 3 | 0% | 0% (0% to 0%) | 27% | 0.0% | 0.0% |
+| 4 | 37% | 37% (27% to 47%) | 24% | 0.0% | 0.0% |
+| 5 | 50% | 50% (41% to 59%) | 33% | 0.0% | 0.0% |
+| 6 | 43% | 43% (34% to 53%) | 41% | 0.0% | 0.0% |
+| 8 | 67% | 67% (59% to 74%) | 53% | 0.0% | 0.0% |
+| 10 | 83% | 83% (77% to 88%) | 60% | 0.0% | 0.0% |
+<!--/-->
+
+<!--scripted-heldout-noise0:baselines-->
+| Method | Exact step, all faults | Exact step, faults in a model turn | False alarm |
+| --- | ---: | ---: | ---: |
+| firstfork, 5 runs per version | 50% | 57% | 0.0% |
+| First mismatch, 1 run per version | 69% | 72% | 0.0% |
+| Shadow 3.2.5 first divergence, 1 run per version | not scored | 72% | 0.0% |
+<!--/-->
+
+Noise 0.4:
+
+<!--scripted-heldout-noise0.4:trials-->
+| Trials per version | Detected | Exact step | Pass/fail alone | False alarm, scenario | False alarm, suite |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2 | 0% | 0% (0% to 0%) | 0% | 0.0% | 3.0% |
+| 3 | 0% | 0% (0% to 0%) | 21% | 0.0% | 4.0% |
+| 4 | 18% | 17% (12% to 22%) | 19% | 1.0% | 6.5% |
+| 5 | 31% | 30% (22% to 38%) | 25% | 1.8% | 5.0% |
+| 6 | 34% | 32% (24% to 41%) | 31% | 1.1% | 4.5% |
+| 8 | 51% | 49% (41% to 57%) | 40% | 2.5% | 6.5% |
+| 10 | 59% | 57% (49% to 65%) | 46% | 2.3% | 5.0% |
+<!--/-->
+
+<!--scripted-heldout-noise0.4:baselines-->
+| Method | Exact step, all faults | Exact step, faults in a model turn | False alarm |
+| --- | ---: | ---: | ---: |
+| firstfork, 5 runs per version | 30% | 36% | 1.8% |
+| First mismatch, 1 run per version | 47% | 43% | 69.0% |
+| Shadow 3.2.5 first divergence, 1 run per version | not scored | 43% | 69.0% |
+<!--/-->
+
+## What did not work
+
+- **Development results were too optimistic.** Exact step at five trials was <!--scripted-development-noise0.2:exact_step5-->78%<!--/--> on development
+  data and <!--scripted-heldout-noise0.2:exact_step5-->37%<!--/--> on held-out data. The development faults mostly happened in every run.
+- **Without noise, the simple method wins.** If the agent always does the same thing, the first mismatch between two
+  runs is the answer. Repeated trials only cost time.
+- **The first suite test was wrong.** It added up scores that were all close to 1 and lost a clear signal. Development
+  data exposed it before any held-out result was read; the protocol records the fix.
+- **Different words count as different steps.** "Under 20" and "at most 19" are the same search but different
+  arguments. This invented most of the noise the tool then had to overcome.
+- **The false alarm rate is far below the 5% allowed** for one scenario. With few trials the possible p-values are
+  coarse, so the test is stricter than it needs to be and misses more.
+
+## Limits
+
+- The faults were injected by the author, who also wrote the tool. They are not natural regressions.
+- One small agent, one domain, 20 held-out conversations of 2 to 7 steps. Long agent runs are untested.
+- The scripted noise is a guess about how real models vary. A live model may be quieter, noisier or noisy in other places.
+- Draws reuse a pool of 40 clean and 20 faulty runs per scenario, so they overlap and the ranges are approximate.
+- Reply text is not compared.
+- The tool shows where versions first depart. It does not show that this step *caused* a failure.
+
+## Repeat it
+
+```bash
+cd case_study                       # after the setup in case_study/README.md
+python collect.py scripted --split held-out --noise 0.2 --out traces/held-out
+python score.py traces/held-out --out results/scripted-heldout-noise0.2.json --draws 40
+python make_report.py
+```

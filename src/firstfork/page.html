@@ -27,6 +27,7 @@ p { margin: 0 0 10px; max-width: 70ch; }
 nav { display: grid; gap: 2px; max-height: 80vh; overflow: auto; position: sticky; top: 10px; }
 nav button { all: unset; box-sizing: border-box; cursor: pointer; padding: 8px 10px; border-radius: 8px; min-height: 44px; }
 nav button small { display: block; color: var(--soft); }
+nav button:focus-visible { outline-offset: -2px; }
 nav button:hover { background: var(--card); }
 nav button[aria-current=true] { background: var(--card); box-shadow: inset 3px 0 0 var(--ink); }
 :focus-visible { outline: 2px solid var(--a) !important; outline-offset: 2px; }

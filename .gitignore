@@ -7,3 +7,4 @@ __pycache__/
 case_study/.agent/
 dist/
 build/
+case_study/traces/

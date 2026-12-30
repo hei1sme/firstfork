@@ -23,11 +23,17 @@ time limit. The runs come from a scripted model, not a real one. The command exi
 
 ## Result
 
-With 5 runs per version, firstfork named the exact faulty step in **<!--scripted-heldout-noise0.2:exact_step5--><!--/-->** of
-<!--scripted-heldout-noise0.2:pairs--><!--/--> held-out fault and scenario pairs (95% interval <!--scripted-heldout-noise0.2:exact_step5-range--><!--/-->). When both
-versions were identical, it flagged <!--scripted-heldout-noise0.2:false_alarm_scenario5--><!--/--> of scenarios.
+With 5 runs per version, firstfork named the exact faulty step in **<!--scripted-heldout-noise0.2:exact_step5-->37%<!--/-->** of
+<!--scripted-heldout-noise0.2:pairs-->82<!--/--> held-out fault and scenario pairs (95% interval <!--scripted-heldout-noise0.2:exact_step5-range-->29% to 46%<!--/-->). When both
+versions were identical, it flagged <!--scripted-heldout-noise0.2:false_alarm_scenario5-->1.1%<!--/--> of scenarios.
 
-RESULT_NOTE
+So it is quiet rather than wrong: when it named a step, the step was right <!--scripted-heldout-noise0.2:exact_when_detected5-->97.8%<!--/--> of the time.
+Most misses are faults that happen only in some runs. For the <!--scripted-heldout-noise0.2:steady-pairs-->18<!--/--> pairs where the fault happened in at least
+90% of runs, it found the exact step <!--scripted-heldout-noise0.2:steady5-->98%<!--/--> of the time. A change in half of B's runs needs about
+<!--plan50-->12<!--/--> trials (`firstfork plan --rate 0.5`).
+
+**These runs come from a scripted model with invented noise**, driving a real agent and its tools. Live-model runs are
+planned and not yet collected.
 
 | | |
 |---|---|
@@ -98,6 +104,8 @@ on your machine only. Set `WEB_PORT` or `DB_PORT` if 8020 or 5432 is taken.
   scenarios need more.
 - "No change found" does not mean "the same".
 - Two wordings of the same request, such as "under 20" and "at most 19", count as different arguments.
+- Built for runs of up to about 100 steps. Aligning grows with the square of the length: ten all-different runs of
+  100 steps took about 7 seconds on a busy laptop.
 - Conclusions are about the scenarios you ran, not about ones you did not.
 - The evaluation uses faults injected by the author into one small agent. They are not natural regressions.
 

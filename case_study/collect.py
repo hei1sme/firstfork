@@ -234,12 +234,13 @@ def main() -> None:
     p.add_argument("--clean-trials", type=int, default=40)
     p.add_argument("--fault-trials", type=int, default=20)
     p.add_argument("--faults", nargs="*", default=None)
+    p.add_argument("--scenarios", nargs="*", help="only these scenarios")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--out", type=Path, required=True)
     o = p.parse_args()
     level = o.temperature if o.kind == "live" else o.noise
-    names = [s.id for s in SPLITS[o.split]]
+    names = [s.id for s in SPLITS[o.split] if not o.scenarios or s.id in o.scenarios]
     group = faults.DEVELOPMENT if o.split == "development" else faults.HELD_OUT
     chosen = o.faults if o.faults is not None else [f.__name__ for f in group]
     versions = {None: [(s, t) for s in names for t in range(o.clean_trials)]}
