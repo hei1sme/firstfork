@@ -1,5 +1,6 @@
 """Turn two sets of runs into a report: where do they first depart, and is B worse?"""
 
+import functools
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass
 
@@ -35,11 +36,11 @@ def by_scenario(runs: list[Run]) -> dict[str, list[Run]]:
     return dict(groups)
 
 
-def first_departure(a: list[Run], b: list[Run], settings: Settings, rng) -> tuple[dict, np.ndarray]:
+def first_departure(a: list[Run], b: list[Run], settings: Settings, labels: np.ndarray) -> tuple[dict, np.ndarray]:
     """Compare the steps of one scenario. Also returns the null spread needed for the suite-level test."""
     runs = [*a, *b]
     columns = table(runs, frozenset(settings.ignore))
-    gaps = stats.gap_sizes([c["values"] for c in columns], stats.relabellings(len(a), len(b), rng))
+    gaps = stats.gap_sizes([c["values"] for c in columns], labels)
     p, null = stats.column_p_values(gaps)
     shown = []
     for i, c in enumerate(columns):
@@ -70,6 +71,7 @@ def first_departure(a: list[Run], b: list[Run], settings: Settings, rng) -> tupl
 def compare(runs_a: list[Run], runs_b: list[Run], settings: Settings | None = None) -> dict:
     settings = settings or Settings()
     rng = np.random.default_rng(settings.seed)
+    relabellings = functools.cache(lambda n_a, n_b: stats.relabellings(n_a, n_b, rng))
     groups_a, groups_b = by_scenario(runs_a), by_scenario(runs_b)
     shared = [s for s in groups_a if s in groups_b]
     if not shared:
@@ -78,7 +80,7 @@ def compare(runs_a: list[Run], runs_b: list[Run], settings: Settings | None = No
     scenarios, nulls, cells = [], [], []
     for name in shared:
         a, b = groups_a[name], groups_b[name]
-        steps, null = first_departure(a, b, settings, rng)
+        steps, null = first_departure(a, b, settings, relabellings(len(a), len(b)))
         nulls.append(null)
         judged_a, judged_b = ([r.outcome for r in side if r.outcome] for side in (a, b))
         outcome = None
