@@ -94,3 +94,22 @@ def test_suite_test_sees_a_few_changed_scenarios_among_quiet_ones():
     changed, quiet = null(["k"] * 5 + ["m"] * 5), null(["k"] * 10)
     assert stats.suite_p([changed] * 3 + [quiet] * 7, RNG) < 0.01
     assert stats.suite_p([quiet] * 10, RNG) > 0.05
+
+
+def test_chance_to_detect_matches_a_simulation_with_the_real_test():
+    n, rate, rng = 6, 0.6, np.random.default_rng(1)
+    labels = stats.relabellings(n, n, rng)
+    hits = 0
+    for _ in range(1500):
+        b = ["bad" if x else "ok" for x in rng.random(n) < rate]
+        hits += stats.column_p_values(stats.gap_sizes([["ok"] * n + b], labels))[0][0] <= 0.05
+    assert stats.chance_to_detect(rate, n) == pytest.approx(hits / 1500, abs=0.04)
+
+
+def test_planning_more_trials_for_rarer_faults():
+    assert stats.trials_for(1.0) == 4
+    needed = [stats.trials_for(r) for r in (0.9, 0.7, 0.5, 0.3)]
+    assert needed == sorted(needed) and needed[0] > 4
+    n = needed[2]
+    assert stats.chance_to_detect(0.5, n) >= 0.8 > stats.chance_to_detect(0.5, n - 1)
+    assert stats.trials_for(0.001) is None

@@ -1,0 +1,1252 @@
+{
+ "about": {
+  "kind": "scripted",
+  "level": 0.0,
+  "split": "held-out",
+  "seed": 1
+ },
+ "draws": 40,
+ "clean_draws": 200,
+ "pairs": 64,
+ "hidden_pairs": 15,
+ "scenarios": 20,
+ "by_trials": {
+  "2": {
+   "pairs": 64,
+   "detection": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "exact_step": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "within_one": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "exact_when_detected": null,
+   "visible_exact_step": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "outcome_only_detection": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "false_alarm_scenario": 0.0,
+   "false_alarm_suite": 0.0,
+   "false_alarm_where_fault_was_silent": 0.0,
+   "false_worse_verdict": 0.0,
+   "by_fault": {
+    "LosesIngredient": {
+     "pairs": 16,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 0.0,
+     "suite_step_detection": 0.825,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "SkipsCall": {
+     "pairs": 10,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 0.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "ToolError": {
+     "pairs": 20,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 0.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongDay": {
+     "pairs": 4,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 0.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongFigure": {
+     "pairs": 6,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 0.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "not_enough_evidence": 40
+     }
+    },
+    "WrongReply": {
+     "pairs": 15,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 0.0,
+     "suite_step_detection": 0.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongTool": {
+     "pairs": 8,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 0.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    }
+   }
+  },
+  "3": {
+   "pairs": 64,
+   "detection": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "exact_step": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "within_one": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "exact_when_detected": null,
+   "visible_exact_step": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   },
+   "outcome_only_detection": {
+    "value": 0.2703,
+    "low": 0.1828,
+    "high": 0.3645
+   },
+   "false_alarm_scenario": 0.0,
+   "false_alarm_suite": 0.0,
+   "false_alarm_where_fault_was_silent": 0.0,
+   "false_worse_verdict": 0.0,
+   "by_fault": {
+    "LosesIngredient": {
+     "pairs": 16,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 0.0938,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "SkipsCall": {
+     "pairs": 10,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 0.28,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "ToolError": {
+     "pairs": 20,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 0.05,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongDay": {
+     "pairs": 4,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 1.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongFigure": {
+     "pairs": 6,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 0.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "not_worse": 40
+     }
+    },
+    "WrongReply": {
+     "pairs": 15,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 0.5333,
+     "suite_step_detection": 0.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongTool": {
+     "pairs": 8,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 1.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    }
+   }
+  },
+  "4": {
+   "pairs": 64,
+   "detection": {
+    "value": 0.366,
+    "low": 0.2668,
+    "high": 0.4652
+   },
+   "exact_step": {
+    "value": 0.366,
+    "low": 0.2668,
+    "high": 0.4652
+   },
+   "within_one": {
+    "value": 0.366,
+    "low": 0.2668,
+    "high": 0.4652
+   },
+   "exact_when_detected": 1.0,
+   "visible_exact_step": {
+    "value": 0.4224,
+    "low": 0.2954,
+    "high": 0.554
+   },
+   "outcome_only_detection": {
+    "value": 0.2445,
+    "low": 0.1566,
+    "high": 0.3395
+   },
+   "false_alarm_scenario": 0.0,
+   "false_alarm_suite": 0.0,
+   "false_alarm_where_fault_was_silent": 0.0,
+   "false_worse_verdict": 0.0,
+   "by_fault": {
+    "LosesIngredient": {
+     "pairs": 16,
+     "detection": {
+      "value": 0.0875,
+      "low": 0.05,
+      "high": 0.1297
+     },
+     "exact_step": {
+      "value": 0.0875,
+      "low": 0.05,
+      "high": 0.1297
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.05,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "SkipsCall": {
+     "pairs": 10,
+     "detection": {
+      "value": 0.265,
+      "low": 0.175,
+      "high": 0.3525
+     },
+     "exact_step": {
+      "value": 0.265,
+      "low": 0.175,
+      "high": 0.3525
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.2225,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "ToolError": {
+     "pairs": 20,
+     "detection": {
+      "value": 0.0687,
+      "low": 0.0425,
+      "high": 0.0975
+     },
+     "exact_step": {
+      "value": 0.0687,
+      "low": 0.0425,
+      "high": 0.0975
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.0312,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongDay": {
+     "pairs": 4,
+     "detection": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_step": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 1.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongFigure": {
+     "pairs": 6,
+     "detection": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_step": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "not_worse": 40
+     }
+    },
+    "WrongReply": {
+     "pairs": 15,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 0.5333,
+     "suite_step_detection": 0.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongTool": {
+     "pairs": 8,
+     "detection": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_step": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 1.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    }
+   }
+  },
+  "5": {
+   "pairs": 64,
+   "detection": {
+    "value": 0.5047,
+    "low": 0.4148,
+    "high": 0.5938
+   },
+   "exact_step": {
+    "value": 0.5047,
+    "low": 0.4148,
+    "high": 0.5938
+   },
+   "within_one": {
+    "value": 0.5047,
+    "low": 0.4148,
+    "high": 0.5938
+   },
+   "exact_when_detected": 1.0,
+   "visible_exact_step": {
+    "value": 0.5717,
+    "low": 0.4526,
+    "high": 0.6862
+   },
+   "outcome_only_detection": {
+    "value": 0.3305,
+    "low": 0.2391,
+    "high": 0.4285
+   },
+   "false_alarm_scenario": 0.0,
+   "false_alarm_suite": 0.0,
+   "false_alarm_where_fault_was_silent": 0.0,
+   "false_worse_verdict": 0.0,
+   "by_fault": {
+    "LosesIngredient": {
+     "pairs": 16,
+     "detection": {
+      "value": 0.2297,
+      "low": 0.1516,
+      "high": 0.3203
+     },
+     "exact_step": {
+      "value": 0.2297,
+      "low": 0.1516,
+      "high": 0.3203
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.1437,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "SkipsCall": {
+     "pairs": 10,
+     "detection": {
+      "value": 0.605,
+      "low": 0.4775,
+      "high": 0.725
+     },
+     "exact_step": {
+      "value": 0.605,
+      "low": 0.4775,
+      "high": 0.725
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.52,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "ToolError": {
+     "pairs": 20,
+     "detection": {
+      "value": 0.2288,
+      "low": 0.1625,
+      "high": 0.3012
+     },
+     "exact_step": {
+      "value": 0.2288,
+      "low": 0.1625,
+      "high": 0.3012
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.0825,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongDay": {
+     "pairs": 4,
+     "detection": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_step": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 1.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongFigure": {
+     "pairs": 6,
+     "detection": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_step": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "not_worse": 40
+     }
+    },
+    "WrongReply": {
+     "pairs": 15,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 0.5333,
+     "suite_step_detection": 0.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongTool": {
+     "pairs": 8,
+     "detection": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_step": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 1.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    }
+   }
+  },
+  "6": {
+   "pairs": 64,
+   "detection": {
+    "value": 0.4324,
+    "low": 0.3363,
+    "high": 0.5293
+   },
+   "exact_step": {
+    "value": 0.4324,
+    "low": 0.3363,
+    "high": 0.5293
+   },
+   "within_one": {
+    "value": 0.4324,
+    "low": 0.3363,
+    "high": 0.5293
+   },
+   "exact_when_detected": 1.0,
+   "visible_exact_step": {
+    "value": 0.4961,
+    "low": 0.3704,
+    "high": 0.6237
+   },
+   "outcome_only_detection": {
+    "value": 0.4055,
+    "low": 0.3078,
+    "high": 0.5074
+   },
+   "false_alarm_scenario": 0.0,
+   "false_alarm_suite": 0.0,
+   "false_alarm_where_fault_was_silent": 0.0,
+   "false_worse_verdict": 0.0,
+   "by_fault": {
+    "LosesIngredient": {
+     "pairs": 16,
+     "detection": {
+      "value": 0.1453,
+      "low": 0.0875,
+      "high": 0.2188
+     },
+     "exact_step": {
+      "value": 0.1453,
+      "low": 0.0875,
+      "high": 0.2188
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.2406,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "SkipsCall": {
+     "pairs": 10,
+     "detection": {
+      "value": 0.4525,
+      "low": 0.29,
+      "high": 0.6025
+     },
+     "exact_step": {
+      "value": 0.4525,
+      "low": 0.29,
+      "high": 0.6025
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.6825,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "ToolError": {
+     "pairs": 20,
+     "detection": {
+      "value": 0.1413,
+      "low": 0.0825,
+      "high": 0.2075
+     },
+     "exact_step": {
+      "value": 0.1413,
+      "low": 0.0825,
+      "high": 0.2075
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.1638,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongDay": {
+     "pairs": 4,
+     "detection": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_step": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 1.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongFigure": {
+     "pairs": 6,
+     "detection": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_step": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "not_worse": 40
+     }
+    },
+    "WrongReply": {
+     "pairs": 15,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 0.5333,
+     "suite_step_detection": 0.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongTool": {
+     "pairs": 8,
+     "detection": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_step": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 1.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    }
+   }
+  },
+  "8": {
+   "pairs": 64,
+   "detection": {
+    "value": 0.6652,
+    "low": 0.5867,
+    "high": 0.7399
+   },
+   "exact_step": {
+    "value": 0.6652,
+    "low": 0.5867,
+    "high": 0.7399
+   },
+   "within_one": {
+    "value": 0.6652,
+    "low": 0.5867,
+    "high": 0.7399
+   },
+   "exact_when_detected": 1.0,
+   "visible_exact_step": {
+    "value": 0.7211,
+    "low": 0.6158,
+    "high": 0.8151
+   },
+   "outcome_only_detection": {
+    "value": 0.5305,
+    "low": 0.4246,
+    "high": 0.6367
+   },
+   "false_alarm_scenario": 0.0,
+   "false_alarm_suite": 0.0,
+   "false_alarm_where_fault_was_silent": 0.0,
+   "false_worse_verdict": 0.0,
+   "by_fault": {
+    "LosesIngredient": {
+     "pairs": 16,
+     "detection": {
+      "value": 0.4297,
+      "low": 0.325,
+      "high": 0.5453
+     },
+     "exact_step": {
+      "value": 0.4297,
+      "low": 0.325,
+      "high": 0.5453
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.3922,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "SkipsCall": {
+     "pairs": 10,
+     "detection": {
+      "value": 0.8525,
+      "low": 0.7399,
+      "high": 0.9475
+     },
+     "exact_step": {
+      "value": 0.8525,
+      "low": 0.7399,
+      "high": 0.9475
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.87,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "ToolError": {
+     "pairs": 20,
+     "detection": {
+      "value": 0.4588,
+      "low": 0.35,
+      "high": 0.565
+     },
+     "exact_step": {
+      "value": 0.4588,
+      "low": 0.35,
+      "high": 0.565
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.3488,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongDay": {
+     "pairs": 4,
+     "detection": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_step": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 1.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongFigure": {
+     "pairs": 6,
+     "detection": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_step": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "not_worse": 40
+     }
+    },
+    "WrongReply": {
+     "pairs": 15,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 0.5333,
+     "suite_step_detection": 0.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongTool": {
+     "pairs": 8,
+     "detection": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_step": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 1.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    }
+   }
+  },
+  "10": {
+   "pairs": 64,
+   "detection": {
+    "value": 0.827,
+    "low": 0.7668,
+    "high": 0.8801
+   },
+   "exact_step": {
+    "value": 0.827,
+    "low": 0.7668,
+    "high": 0.8801
+   },
+   "within_one": {
+    "value": 0.827,
+    "low": 0.7668,
+    "high": 0.8801
+   },
+   "exact_when_detected": 1.0,
+   "visible_exact_step": {
+    "value": 0.8651,
+    "low": 0.7888,
+    "high": 0.9309
+   },
+   "outcome_only_detection": {
+    "value": 0.6004,
+    "low": 0.4855,
+    "high": 0.7105
+   },
+   "false_alarm_scenario": 0.0,
+   "false_alarm_suite": 0.0,
+   "false_alarm_where_fault_was_silent": 0.0,
+   "false_worse_verdict": 0.0,
+   "by_fault": {
+    "LosesIngredient": {
+     "pairs": 16,
+     "detection": {
+      "value": 0.7125,
+      "low": 0.5766,
+      "high": 0.8422
+     },
+     "exact_step": {
+      "value": 0.7125,
+      "low": 0.5766,
+      "high": 0.8422
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.5063,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "SkipsCall": {
+     "pairs": 10,
+     "detection": {
+      "value": 0.9475,
+      "low": 0.89,
+      "high": 1.0
+     },
+     "exact_step": {
+      "value": 0.9475,
+      "low": 0.89,
+      "high": 1.0
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.895,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "ToolError": {
+     "pairs": 20,
+     "detection": {
+      "value": 0.7025,
+      "low": 0.5912,
+      "high": 0.805
+     },
+     "exact_step": {
+      "value": 0.7025,
+      "low": 0.5912,
+      "high": 0.805
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.4688,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongDay": {
+     "pairs": 4,
+     "detection": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_step": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 1.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongFigure": {
+     "pairs": 6,
+     "detection": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_step": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 0.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "not_worse": 40
+     }
+    },
+    "WrongReply": {
+     "pairs": 15,
+     "detection": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_step": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "exact_when_detected": null,
+     "outcome_only": 0.5333,
+     "suite_step_detection": 0.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    },
+    "WrongTool": {
+     "pairs": 8,
+     "detection": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_step": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "exact_when_detected": 1.0,
+     "outcome_only": 1.0,
+     "suite_step_detection": 1.0,
+     "suite_verdicts": {
+      "worse": 40
+     }
+    }
+   }
+  }
+ },
+ "single_pair_baselines": {
+  "first_mismatch": {
+   "pairs": 64,
+   "detection": {
+    "value": 0.6859,
+    "low": 0.6309,
+    "high": 0.7391
+   },
+   "exact_step": {
+    "value": 0.6859,
+    "low": 0.6309,
+    "high": 0.7391
+   },
+   "within_one": {
+    "value": 0.6859,
+    "low": 0.6309,
+    "high": 0.7391
+   },
+   "exact_when_detected": 1.0,
+   "false_alarm": 0.0,
+   "visible_faults_only": {
+    "pairs": 38,
+    "detection": {
+     "value": 0.723,
+     "low": 0.6546,
+     "high": 0.7921
+    },
+    "exact_step": {
+     "value": 0.723,
+     "low": 0.6546,
+     "high": 0.7921
+    },
+    "within_one": {
+     "value": 0.723,
+     "low": 0.6546,
+     "high": 0.7921
+    },
+    "exact_when_detected": 1.0
+   }
+  },
+  "shadow": {
+   "pairs": 38,
+   "detection": {
+    "value": 0.723,
+    "low": 0.6546,
+    "high": 0.7921
+   },
+   "exact_step": {
+    "value": 0.723,
+    "low": 0.6546,
+    "high": 0.7921
+   },
+   "within_one": {
+    "value": 0.723,
+    "low": 0.6546,
+    "high": 0.7921
+   },
+   "exact_when_detected": 1.0,
+   "false_alarm": 0.0
+  }
+ }
+}

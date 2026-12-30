@@ -9,7 +9,7 @@ from pathlib import Path
 from . import __version__
 from .compare import CHANGED, EXIT, TOO_FEW, Settings, compare
 from .page import render
-from .stats import trials_needed
+from .stats import trials_for, trials_needed
 from .traces import TraceError, load, parse_jsonl
 
 HEADLINE = {
@@ -102,6 +102,10 @@ def parser() -> argparse.ArgumentParser:
     one.add_argument("a", type=Path, help="runs of version A (JSONL, or an Inspect AI log)")
     one.add_argument("b", type=Path, help="runs of version B")
     demo = commands.add_parser("demo", help="compare the bundled example runs", epilog=p.epilog)
+    plan = commands.add_parser("plan", help="how many trials do you need?")
+    plan.add_argument("--rate", type=float, required=True, help="share of B's runs the change affects, such as 0.5")
+    plan.add_argument("--power", type=float, default=0.8, help="chance of catching it (default 0.8)")
+    plan.add_argument("--alpha", type=float, default=0.05)
     for c in (one, demo):
         c.add_argument("--alpha", type=float, default=0.05, help="error level of each test (default 0.05)")
         c.add_argument("--margin", type=float, default=0.05, help="accepted drop in pass rate (default 0.05)")
@@ -122,8 +126,20 @@ def parser() -> argparse.ArgumentParser:
     return p
 
 
+def plan_trials(o: argparse.Namespace) -> int:
+    if not (0 < o.rate <= 1 and 0 < o.power < 1 and 0 < o.alpha < 0.5):
+        print("firstfork: rate and power must be between 0 and 1, alpha between 0 and 0.5", file=sys.stderr)
+        return 2
+    n = trials_for(o.rate, o.power, o.alpha)
+    print(f"{n or 'More than 300'} trials per version, for one scenario where version A never varies.")
+    print("Treat this as a minimum: noise in A, or a correction for many scenarios, needs more.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     options = parser().parse_args(argv)
+    if options.command == "plan":
+        return plan_trials(options)
     try:
         if options.command == "demo":
             data = files("firstfork") / "demo"

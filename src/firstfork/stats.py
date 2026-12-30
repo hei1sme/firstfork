@@ -77,6 +77,28 @@ def trials_needed(alpha: float) -> int:
     return n
 
 
+def chance_to_detect(rate: float, n: int, alpha: float = 0.05) -> float:
+    """Chance of flagging a step that never varies in A and goes wrong in this share of B's runs.
+
+    This is the best case. Any other variation in the scenario lowers it.
+    """
+    for k in range(1, n + 1):
+        # With k odd runs, all in B, the gap is matched only when a relabelling puts all k on one side.
+        if 2 * math.comb(n, k) <= alpha * math.comb(2 * n, k):
+            return float(sps.binom.sf(k - 1, n, rate))  # chance of k or more odd runs
+    return 0.0
+
+
+def trials_for(rate: float, power: float = 0.8, alpha: float = 0.05, limit: int = 300) -> int | None:
+    """Trials per version from which the chance to detect stays at or above `power`. None if over the limit."""
+    enough = None
+    for n in range(limit, 1, -1):
+        if chance_to_detect(rate, n, alpha) < power:
+            break
+        enough = n
+    return enough
+
+
 def holm(p_values: list[float]) -> list[float]:
     """Holm's correction for testing several scenarios at once."""
     order = np.argsort(p_values, kind="stable")

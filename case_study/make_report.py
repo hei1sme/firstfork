@@ -11,6 +11,8 @@ import re
 import sys
 from pathlib import Path
 
+from firstfork.stats import trials_for
+
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "case_study" / "results"
 DOCUMENTS = [ROOT / "README.md", ROOT / "docs" / "report.md"]
@@ -78,6 +80,42 @@ def by_fault(result: dict, n: str = "5") -> str:
     return grid(["Fault", "Scenarios", "Detected", "Exact step", "Pass/fail alone", "Suite test on steps"], rows)
 
 
+BANDS = [("90% or more", 0.9, 1.01), ("50% to 89%", 0.5, 0.9), ("under 50%", 0.0, 0.5)]
+
+
+def by_firing(result: dict) -> str:
+    """How often the fault really happened in B's runs decides how many trials are needed."""
+    rows = []
+    for label, low, high in BANDS:
+        mine = [p for p in result["each_pair"] if low <= p["fired_share"] < high and p["field"] != "reply text"]
+        row = [label, str(len(mine))]
+        for n in ("4", "5", "8", "10"):
+            row.append(pct(sum(p["exact"][n] for p in mine) / len(mine)) if mine else "n/a")
+        rows.append(row)
+    return grid(["Fault happened in", "Pairs", "4 trials", "5 trials", "8 trials", "10 trials"], rows)
+
+
+def suite_level(result: dict) -> str:
+    """Suite-level detection per fault: the step test, then the share of WORSE verdicts from pass or fail."""
+    sizes, rows = ("2", "3", "4", "5"), []
+    for f in result["by_trials"]["5"]["by_fault"]:
+        cells = [result["by_trials"][n]["by_fault"][f] for n in sizes]
+        worse = [c["suite_verdicts"].get("worse", 0) / sum(c["suite_verdicts"].values()) for c in cells]
+        steps = [pct(c["suite_step_detection"]) for c in cells]
+        rows.append([FAULT_TEXT.get(f, f), *steps, *(pct(w) for w in worse)])
+    none = [result["by_trials"][n] for n in sizes]
+    rows.append(
+        ["*No fault (false alarms)*", *(pct(r["false_alarm_suite"], 1) for r in none)]
+        + [pct(r["false_worse_verdict"], 1) for r in none]
+    )
+    return grid(["Fault", *(f"Steps, n={n}" for n in sizes), *(f"Pass/fail, n={n}" for n in sizes)], rows)
+
+
+def planning() -> str:
+    rows = [[pct(r), str(trials_for(r))] for r in (1.0, 0.9, 0.7, 0.5, 0.3, 0.2, 0.1)]
+    return grid(["B goes wrong in", "Trials per version for an 80% chance"], rows)
+
+
 def baselines(result: dict, n: str = "5") -> str:
     ours, single = result["by_trials"][n], result["single_pair_baselines"]
     rows = [
@@ -107,10 +145,11 @@ def baselines(result: dict, n: str = "5") -> str:
 
 
 def values() -> dict[str, str]:
-    out = {}
+    out = {"planning": planning()} | {f"plan{round(r * 100)}": str(trials_for(r)) for r in (1.0, 0.7, 0.5, 0.3, 0.1)}
     for path in sorted(RESULTS.glob("*.json")):
         result, name = json.loads(path.read_text()), path.stem
         out |= {f"{name}:trials": by_trials(result), f"{name}:baselines": baselines(result)}
+        out |= {f"{name}:firing": by_firing(result), f"{name}:suite": suite_level(result)}
         out |= {f"{name}:faults{n}": by_fault(result, n) for n in result["by_trials"]}
         out[f"{name}:pairs"] = str(result["pairs"])
         out[f"{name}:mismatch-false-alarm"] = pct(result["single_pair_baselines"]["first_mismatch"]["false_alarm"])

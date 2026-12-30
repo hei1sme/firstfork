@@ -199,6 +199,19 @@ def main() -> None:
         "hidden_pairs": len(hidden),
         "scenarios": len(DATA["runs"][CLEAN]),
         "by_trials": by_n,
+        "each_pair": [
+            {
+                "fault": f,
+                "scenario": s,
+                "true_step": truth[f, s][0],
+                "field": truth[f, s][1],
+                "fired_share": round(len(saved["fired"][f][s]) / len(DATA["runs"][f][s]), 3),
+                "detected": {n: rate(r["scenarios"][s]["step"] is not None for r in results[f, n]) for n in sizes},
+                "exact": {n: rate(r["scenarios"][s]["step"] == truth[f, s][0] for r in results[f, n]) for n in sizes},
+                "pass_fail": {n: rate(r["scenarios"][s]["outcome_only"] for r in results[f, n]) for n in sizes},
+            }
+            for f, s in truth
+        ],
         "single_pair_baselines": score_single_pairs(pairs, truth, o.draws, o.shadow_python),
     }
     o.out.parent.mkdir(parents=True, exist_ok=True)

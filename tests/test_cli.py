@@ -62,3 +62,9 @@ def test_usage_errors_exit_2(args):
     with pytest.raises(SystemExit) as e:
         main(args)
     assert e.value.code == 2
+
+
+def test_plan(capsys):
+    assert main(["plan", "--rate", "1"]) == 0
+    assert capsys.readouterr().out.startswith("4 trials per version")
+    assert main(["plan", "--rate", "2"]) == 2
