@@ -64,6 +64,10 @@ def run_from_dict(data: dict, where: str = "run") -> Run:
     return Run(scenario, trial, data.get("outcome"), parsed, **numbers)
 
 
+def _no_constants(name: str):
+    raise ValueError(f"{name} is not JSON")  # Python would accept NaN and Infinity
+
+
 def parse_jsonl(text: str, source: str = "input") -> list[Run]:
     runs, seen = [], set()
     for number, line in enumerate(text.splitlines(), 1):
@@ -71,8 +75,8 @@ def parse_jsonl(text: str, source: str = "input") -> list[Run]:
             continue
         where = f"{source} line {number}"
         try:
-            data = json.loads(line)
-        except (json.JSONDecodeError, RecursionError) as e:
+            data = json.loads(line, parse_constant=_no_constants)
+        except (ValueError, RecursionError) as e:
             raise TraceError(f"{where}: not valid JSON") from e
         run = run_from_dict(data, where)
         if (run.scenario, run.trial) in seen:

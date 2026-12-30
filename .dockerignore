@@ -1,0 +1,4 @@
+.venv
+.git
+case_study
+**/__pycache__

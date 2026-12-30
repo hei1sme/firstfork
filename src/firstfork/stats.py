@@ -1,5 +1,6 @@
 """The statistics. Every function here can be checked by hand on a small example."""
 
+import functools
 import itertools
 import math
 
@@ -10,17 +11,21 @@ MAX_EXACT = 5000  # enumerate every relabelling up to this many, otherwise sampl
 SAMPLES = 4999
 
 
+@functools.cache
+def _every_relabelling(n_a: int, n_b: int) -> np.ndarray:
+    rows = np.zeros((math.comb(n_a + n_b, n_a), n_a + n_b), dtype=bool)
+    for k, chosen in enumerate(itertools.combinations(range(n_a + n_b), n_a)):
+        rows[k, list(chosen)] = True  # the first combination is 0..n_a-1, the real one
+    rows.setflags(write=False)  # shared between calls
+    return rows
+
+
 def relabellings(n_a: int, n_b: int, rng: np.random.Generator) -> np.ndarray:
     """Boolean rows, True where a run is called "A". Row 0 is always the real labelling."""
-    total = n_a + n_b
-    real = np.arange(total) < n_a
-    if math.comb(total, n_a) <= MAX_EXACT:
-        rows = np.zeros((math.comb(total, n_a), total), dtype=bool)
-        for k, chosen in enumerate(itertools.combinations(range(total), n_a)):
-            rows[k, list(chosen)] = True  # the first combination is 0..n_a-1, the real one
-        return rows
-    order = rng.permuted(np.tile(np.arange(total), (SAMPLES, 1)), axis=1)
-    return np.vstack([real, order < n_a])
+    if math.comb(n_a + n_b, n_a) <= MAX_EXACT:
+        return _every_relabelling(n_a, n_b)
+    order = rng.permuted(np.tile(np.arange(n_a + n_b), (SAMPLES, 1)), axis=1)
+    return np.vstack([np.arange(n_a + n_b) < n_a, order < n_a])
 
 
 def gap_sizes(columns: list[list[str]], labels: np.ndarray) -> np.ndarray:
@@ -50,8 +55,8 @@ def column_p_values(gaps: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     small? (This is the Westfall-Young min-p method.) Scores are 1 - p, so larger means more surprising.
     """
     rows = len(gaps)
-    scores = np.empty_like(gaps)
-    for c in range(gaps.shape[1]):
+    scores = np.zeros_like(gaps)
+    for c in np.flatnonzero(gaps.any(axis=0)):  # a column without any gap stays at 0
         g = np.round(gaps[:, c], 9)  # equal gaps must compare as equal
         scores[:, c] = np.searchsorted(np.sort(g), g, side="left") / rows
     best = scores.max(axis=1)
@@ -83,11 +88,18 @@ def holm(p_values: list[float]) -> list[float]:
 
 
 def suite_p(nulls: list[np.ndarray], rng: np.random.Generator, draws: int = 9999) -> float:
-    """Did anything change anywhere? Adds the largest gap of every scenario and relabels within each."""
-    real = sum(n[0] for n in nulls)
-    total = np.zeros(draws)
-    for n in nulls:
-        total += rng.choice(n, size=draws)
+    """Did anything change anywhere? Each scenario gives its best scores, the real one first.
+
+    Fisher's method: turn each score into that scenario's p, add up -log(p), and compare the total with
+    totals from relabelling inside every scenario. A few very surprising scenarios are enough to stand out.
+    """
+    real, total = 0.0, np.zeros(draws)
+    for scores in nulls:
+        s = np.round(scores, 9)
+        p = 1 - np.searchsorted(np.sort(s), s, side="left") / len(s)
+        surprise = -np.log(p)
+        real += surprise[0]
+        total += rng.choice(surprise, size=draws)
     return float((1 + (total >= real - 1e-9).sum()) / (draws + 1))
 
 

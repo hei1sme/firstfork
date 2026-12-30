@@ -87,3 +87,9 @@ All of these were made before any held-out result was produced.
    development data went from 0.761 to 0.781, and per-scenario false alarms stayed at 0.010 (20 draws).
 3. **Shadow's answer counts as right if either side's turn matches the true step**, and reply wording is replaced by
    a constant, since firstfork ignores it too.
+4. **Suite-level test**, fixed after development data showed a mistake. Item 2 had left it adding up scores that are
+   all close to 1, so three clearly changed scenarios among ten were found in only 55% of draws at n = 5. It
+   now uses Fisher's method. On the same data: 100%. A held-out run had been started with the old
+   version; it was stopped before it printed or saved anything, and this change was made without seeing any of it.
+5. The clean agent gets five times as many draws as each fault, because false alarms are rare and need more
+   draws to measure.

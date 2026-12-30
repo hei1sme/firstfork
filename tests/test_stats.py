@@ -81,3 +81,16 @@ def test_cost_ratio():
     assert out["ratio"] == pytest.approx(2)
     assert 1.5 < out["low"] < 2 < out["high"] < 2.6
     assert stats.ratio_interval([([1], [2])]) is None
+
+
+def test_suite_test_sees_a_few_changed_scenarios_among_quiet_ones():
+    """Three complete changes at 5 trials, next to seven scenarios that vary the same way in both versions."""
+    labels = stats.relabellings(5, 5, RNG)
+    noisy = ["x", "y", "x", "x", "x", "x", "y", "x", "x", "x"]
+
+    def null(values):
+        return stats.column_p_values(stats.gap_sizes([values, noisy], labels))[1]
+
+    changed, quiet = null(["k"] * 5 + ["m"] * 5), null(["k"] * 10)
+    assert stats.suite_p([changed] * 3 + [quiet] * 7, RNG) < 0.01
+    assert stats.suite_p([quiet] * 10, RNG) > 0.05

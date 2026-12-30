@@ -153,7 +153,8 @@ def main() -> None:
     versions = [v for v in DATA["runs"] if v == CLEAN or any(f == v for f, _ in truth)]
 
     sizes = [n for n in o.sizes if 2 * n <= min(len(r) for r in DATA["runs"][CLEAN].values())]
-    jobs = [(v, n, d) for v in versions for n in sizes for d in range(o.draws)]
+    # False alarms are rare, so the clean agent gets five times as many draws to measure their rate.
+    jobs = [(v, n, d) for v in versions for n in sizes for d in range(o.draws * (5 if v == CLEAN else 1))]
     with ProcessPoolExecutor(o.workers, initializer=read, initargs=(o.traces,)) as pool:
         results = defaultdict(list)
         for (v, n, _), r in zip(jobs, pool.map(draw_suite, jobs, chunksize=8), strict=True):
@@ -171,6 +172,9 @@ def main() -> None:
         null = results[CLEAN, n]
         by_n[n] = {
             **summarise({p: steps(p) for p in pairs}, truth),
+            "visible_exact_step": summarise({p: steps(p) for p in pairs if truth[p][1] in IN_MODEL_TURN}, truth)[
+                "exact_step"
+            ],
             "outcome_only_detection": with_interval([outcome_only(p) for p in pairs]),
             "false_alarm_scenario": rate(s["step"] is not None for r in null for s in r["scenarios"].values()),
             "false_alarm_suite": rate(r["suite_changed"] for r in null),
@@ -190,6 +194,7 @@ def main() -> None:
     report = {
         "about": saved["about"],
         "draws": o.draws,
+        "clean_draws": o.draws * 5,
         "pairs": len(pairs),
         "hidden_pairs": len(hidden),
         "scenarios": len(DATA["runs"][CLEAN]),

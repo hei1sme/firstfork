@@ -1,1 +1,234 @@
-<script>const report = /*REPORT*/null;</script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>firstfork</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#fbfaf7, #17191c); --card: light-dark(#ffffff, #1f2226);
+  --ink: light-dark(#1d1f22, #eceae4); --soft: light-dark(#5d6269, #a5a9ae); --line: light-dark(#dedbd2, #353a40);
+  --a: light-dark(#2a78d6, #4a8fe0); --b: light-dark(#d9622b, #e07a45);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+main, header { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+header { display: flex; align-items: center; gap: 10px; padding-block: 18px; }
+header a { color: inherit; text-decoration: none; font-weight: 700; font-size: 1.1rem; }
+h1 { font-size: clamp(1.5rem, 3.4vw, 2.2rem); line-height: 1.2; margin: 10px 0 6px; max-width: 26ch; }
+h2 { font-size: 1.15rem; margin: 0 0 4px; }
+p { margin: 0 0 10px; max-width: 70ch; }
+.soft { color: var(--soft); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 28px; margin: 22px 0 34px; padding-top: 18px; border-top: 1px solid var(--line); }
+.key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.a { background: var(--a); } .b { background: var(--b); }
+.split { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 32px; align-items: start; padding-bottom: 60px; }
+nav { display: grid; gap: 2px; max-height: 80vh; overflow: auto; position: sticky; top: 10px; }
+nav button { all: unset; box-sizing: border-box; cursor: pointer; padding: 8px 10px; border-radius: 8px; min-height: 44px; }
+nav button small { display: block; color: var(--soft); }
+nav button:hover { background: var(--card); }
+nav button[aria-current=true] { background: var(--card); box-shadow: inset 3px 0 0 var(--ink); }
+:focus-visible { outline: 2px solid var(--a) !important; outline-offset: 2px; }
+.step { display: grid; grid-template-columns: 44px minmax(0, 1fr); }
+.step svg { width: 44px; height: 100%; min-height: 40px; display: block; }
+.step > div { padding: 6px 0 20px; min-width: 0; }
+.step h3 { font-size: 1rem; margin: 0; }
+.first h3::after { content: "First fork"; margin-left: 10px; font-size: .85rem; border: 1px solid currentColor; border-radius: 99px; padding: 1px 9px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 6px; }
+.field { margin-top: 10px; }
+.mix { margin: 0 0 6px; }
+.track { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.track i { display: block; height: 100%; }
+code { font: .84rem/1.45 ui-monospace, monospace; overflow-wrap: anywhere; display: block; }
+details > summary { cursor: pointer; }
+form { display: grid; gap: 12px; max-width: 520px; padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+label { display: grid; gap: 4px; }
+input, form button { font: inherit; color: inherit; padding: 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); min-height: 44px; }
+form button { background: var(--ink); color: var(--paper); cursor: pointer; font-weight: 600; }
+[role=alert]:empty { display: none; }
+@media (max-width: 760px) { .split { grid-template-columns: minmax(0, 1fr); } nav { position: static; max-height: 260px; } }
+@media (max-width: 480px) { .pair { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+    <path d="M13 24v-9" stroke="currentColor"/><path d="M13 15C13 9 6 9 6 2" stroke="var(--a)"/><path d="M13 15c0-6 7-6 7-13" stroke="var(--b)"/>
+  </svg>
+  <a href="/" id="home">firstfork</a>
+</header>
+<main id="main"></main>
+<script>
+const BUILT_IN = /*REPORT*/null;
+const main = document.getElementById("main");
+
+/* Trace text is untrusted, so everything goes through textContent. */
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "style" || k.startsWith("aria-") || k === "role") node.setAttribute(k, v); else node[k] = v;
+  }
+  node.append(...children.filter(c => c !== null && c !== undefined));
+  return node;
+}
+const percent = x => `${Math.round(x * 100)}%`;
+const signed = x => `${x > 0 ? "+" : ""}${Math.round(x * 100)}`;
+const HEADLINE = {
+  worse: "Version B is worse",
+  not_worse: "Version B is not worse, within the margin you set",
+  not_enough_evidence: "Not enough evidence to say if B is worse",
+  no_outcomes: "The runs have no pass or fail outcome to compare",
+};
+const FIELD = { extra: "Extra step", name: "Tool or ending", args: "Arguments", result: "Result" };
+
+function intervalPlot(o) {
+  const x = v => 150 + Math.max(-1, Math.min(1, v)) * 140;
+  const text = `Change in pass rate ${signed(o.change)} points, 90% interval ${signed(o.low)} to ${signed(o.high)}`;
+  const box = el("div", { title: text });
+  box.innerHTML = `<svg viewBox="0 0 300 46" width="100%" style="max-width:340px" role="img">
+    <title></title><line x1="10" x2="290" y1="16" y2="16" stroke="var(--line)"/><line x1="150" x2="150" y1="5" y2="27" stroke="var(--soft)"/>
+    <line x1="${x(o.low)}" x2="${x(o.high)}" y1="16" y2="16" stroke="var(--ink)" stroke-width="2"/>
+    <circle cx="${x(o.change)}" cy="16" r="5" fill="var(--ink)" stroke="var(--paper)" stroke-width="2"/>
+    <g font-size="11" fill="var(--soft)"><text x="10" y="42">B worse</text><text x="150" y="42" text-anchor="middle">same</text><text x="290" y="42" text-anchor="end">B better</text></g></svg>`;
+  box.querySelector("title").textContent = text;
+  return box;
+}
+
+function mix(values, side) {
+  const total = values.reduce((sum, [, n]) => sum + n, 0);
+  return el("div", {}, ...values.map(([value, n]) =>
+    el("div", { className: "mix", title: `${n} of ${total} runs` },
+      el("span", { className: "soft" }, el("span", { className: `key ${side}` }), `${side.toUpperCase()}: ${n} of ${total} runs`),
+      el("div", { className: "track" }, el("i", { className: side, style: `width:${(100 * n) / total}%` })),
+      long(value))));
+}
+function long(value) {
+  if (value === "—") return el("code", {}, "(no such step)");
+  if (value.length < 260) return el("code", {}, value);
+  return el("details", {}, el("summary", {}, el("code", { style: "display:inline" }, value.slice(0, 240) + "…")), el("code", {}, value));
+}
+
+function spine(state) {
+  const box = el("div", { "aria-hidden": "true", style: "padding:0" });
+  const common = `<circle cx="22" cy="18" r="5" fill="var(--soft)"/>`;
+  const shapes = {
+    before: `<line x1="22" x2="22" y1="0" y2="2000" stroke="var(--soft)" stroke-width="2"/>${common}`,
+    fork: `<line x1="22" x2="22" y1="0" y2="14" stroke="var(--soft)" stroke-width="2"/>
+      <path d="M22 14C22 30 10 28 10 46V2000" fill="none" stroke="var(--a)" stroke-width="2"/>
+      <path d="M22 14C22 30 34 28 34 46V2000" fill="none" stroke="var(--b)" stroke-width="2"/><circle cx="22" cy="14" r="6" fill="var(--ink)"/>`,
+    after: `<line x1="10" x2="10" y1="0" y2="2000" stroke="var(--a)" stroke-width="2"/><line x1="34" x2="34" y1="0" y2="2000" stroke="var(--b)" stroke-width="2"/>`,
+  };
+  box.innerHTML = `<svg preserveAspectRatio="none" style="overflow:hidden">${shapes[state]}</svg>`;
+  return box;
+}
+
+function scenarioView(s) {
+  const { steps, outcome } = s, first = steps.first;
+  const box = el("section", { "aria-live": "polite" }, el("h2", {}, s.scenario));
+  const passed = outcome ? ` Passed: A ${outcome.pass_a} of ${outcome.n_a}, B ${outcome.pass_b} of ${outcome.n_b}.` : "";
+  const text = {
+    changed: first && `The versions first fork at step ${first.step} (p = ${steps.p}, ${steps.p_adjusted} after correcting for all scenarios).`,
+    no_change_found: `No change found (p = ${steps.p}). With this many trials a small change could still be there.`,
+    too_few_trials: "Too few trials to flag any change here, even a complete one.",
+  }[steps.status];
+  box.append(el("p", { className: "soft" }, text + passed));
+  const byStep = Map.groupBy(steps.columns, c => c.step);
+  let state = "before";
+  for (const [step, columns] of byStep) {
+    const here = first && first.step === step && state === "before";
+    if (here) state = "fork";
+    const body = el("div", {}, el("h3", {}, `Step ${step}`));
+    for (const c of columns) {
+      const same = c.a.length === 1 && c.b.length === 1 && c.a[0][0] === c.b[0][0];
+      const isFirst = here && c.field === first.field;
+      if (same && (c.field === "args" || c.field === "result") && !c.a[0][0].includes("{") ) continue;
+      const label = el("span", { className: "soft" }, FIELD[c.field] + (same ? ", same in all runs" : `, p = ${c.p}`));
+      body.append(el("div", { className: "field" }, isFirst ? el("strong", {}, "Forks here. ") : null, label,
+        same ? long(c.a[0][0]) : el("div", { className: "pair" }, mix(c.a, "a"), mix(c.b, "b"))));
+    }
+    box.append(el("div", { className: here ? "step first" : "step" }, spine(state), body));
+    if (state === "fork") state = "after";
+  }
+  return box;
+}
+
+function show(report) {
+  const o = report.outcome, s = report.steps, facts = el("div", { className: "facts" });
+  if (o.pass_a !== undefined) {
+    facts.append(el("div", {}, el("h2", {}, "Pass rate"),
+      el("p", {}, el("span", { className: "key a" }), `A ${o.pass_a} of ${o.n_a} (${percent(o.pass_a / o.n_a)})  `,
+        el("span", { className: "key b", style: "margin-left:14px" }), `B ${o.pass_b} of ${o.n_b} (${percent(o.pass_b / o.n_b)})`),
+      intervalPlot(o),
+      el("p", { className: "soft" }, `90% interval ${signed(o.low)} to ${signed(o.high)} points. You accept a drop of ${percent(report.settings.margin)}.`)));
+  }
+  facts.append(el("div", {}, el("h2", {}, s.changed_somewhere ? "The steps changed" : "No step change found"),
+    el("p", {}, `${s.scenarios_flagged} of ${report.scenarios.length} scenarios fork; ${s.scenarios_confirmed} still do after correction.`),
+    el("p", { className: "soft" }, `About ${s.flags_expected_by_chance} would be flagged by chance. Suite-level p = ${s.p_any_change}.`)));
+  const cost = Object.entries({ duration_ms: "Duration", tokens: "Tokens", cost_usd: "Cost" }).filter(([k]) => report.cost[k]);
+  if (cost.length) facts.append(el("div", {}, el("h2", {}, "B compared with A"), ...cost.map(([k, label]) => {
+    const c = report.cost[k];
+    return el("p", {}, `${label} ×${c.ratio.toFixed(2)} `, el("span", { className: "soft" }, `90% interval ×${c.low.toFixed(2)} to ×${c.high.toFixed(2)}`));
+  })));
+
+  const order = { changed: 0, no_change_found: 1, too_few_trials: 2 };
+  const sorted = [...report.scenarios].sort((x, y) => order[x.steps.status] - order[y.steps.status] || x.steps.p - y.steps.p);
+  const detail = el("div"), list = el("nav", { "aria-label": "Scenarios" });
+  const pick = (item, button) => {
+    for (const b of list.children) b.setAttribute("aria-current", b === button);
+    detail.replaceChildren(scenarioView(item));
+  };
+  for (const item of sorted) {
+    const f = item.steps.first;
+    const note = f ? `forks at step ${f.step}, ${FIELD[f.field].toLowerCase()}` : item.steps.status === "too_few_trials" ? "too few trials" : "no change found";
+    const button = el("button", { type: "button" }, item.scenario, el("small", {}, note));
+    button.onclick = () => pick(item, button);
+    list.append(button);
+  }
+  const missing = [...report.only_in_a.map(x => `${x} (only A)`), ...report.only_in_b.map(x => `${x} (only B)`)];
+  main.replaceChildren(el("h1", {}, HEADLINE[o.verdict]), facts,
+    missing.length ? el("p", { className: "soft" }, `Not compared: ${missing.join(", ")}`) : "",
+    el("div", { className: "split" }, list, detail));
+  pick(sorted[0], list.firstChild);
+}
+
+async function api(path, body) {
+  const response = await fetch(path, body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : `The server answered ${response.status}.`);
+  return data;
+}
+
+async function home() {
+  const field = (label, props) => { const input = el("input", { required: true, ...props }); return [input, el("label", {}, label, input)]; };
+  const [name, nameLabel] = field("Name", { value: "A against B", maxLength: 200 });
+  const [a, aLabel] = field("Runs of version A (.jsonl)", { type: "file" });
+  const [b, bLabel] = field("Runs of version B (.jsonl)", { type: "file" });
+  const error = el("p", { role: "alert" }), button = el("button", {}, "Compare");
+  const form = el("form", {}, nameLabel, aLabel, bLabel, button, error);
+  form.onsubmit = async event => {
+    event.preventDefault(); button.disabled = true; error.textContent = "";
+    try {
+      const ids = [];
+      for (const file of [a.files[0], b.files[0]]) ids.push((await api("/api/run-sets", { name: file.name, jsonl: await file.text() })).id);
+      location.hash = (await api("/api/comparisons", { name: name.value, a: ids[0], b: ids[1] })).id;
+    } catch (e) { error.textContent = e.message; }
+    button.disabled = false;
+  };
+  const past = await api("/api/comparisons");
+  main.replaceChildren(el("h1", {}, "Where do two versions of an agent first part ways?"),
+    el("p", { className: "soft" }, "Upload repeated runs of both versions. Use at least four trials per scenario."), form,
+    el("h2", { style: "margin-top:34px" }, "Earlier comparisons"),
+    past.length ? el("ul", {}, ...past.map(c => el("li", {}, el("a", { href: `#${c.id}`, style: "color:inherit" }, c.name), el("span", { className: "soft" }, ` ${c.a} → ${c.b}: ${HEADLINE[c.verdict]}`))))
+      : el("p", { className: "soft" }, "None yet."));
+}
+
+async function route() {
+  try { location.hash.length > 1 ? show((await api(`/api/comparisons/${encodeURIComponent(location.hash.slice(1))}`)).report) : await home(); }
+  catch (e) { main.replaceChildren(el("p", { role: "alert" }, e.message)); }
+}
+if (BUILT_IN) { document.getElementById("home").removeAttribute("href"); show(BUILT_IN); }
+else { addEventListener("hashchange", route); document.getElementById("home").href = "#"; route(); }
+</script>
+</body>
+</html>
