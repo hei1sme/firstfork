@@ -19,7 +19,7 @@ dev = ["pytest>=8", "ruff>=0.6", "httpx>=0.27"]
 firstfork = "firstfork.cli:main"
 
 [tool.setuptools.package-data]
-firstfork = ["*.html", "*.sql"]
+firstfork = ["*.html", "demo/*.jsonl"]
 
 [tool.ruff]
 line-length = 120

@@ -75,4 +75,15 @@ easier or harder to find than real ones.
 
 ## Changes after this version
 
-None yet.
+All of these were made before any held-out result was produced.
+
+1. **Two sources of runs.** The first version did not say which model drives the agent. A *scripted* model follows a
+   fixed script per scenario and adds random rewording and extra steps, at noise 0, 0.2 and 0.4. It is
+   cheap, anyone can repeat it, and its noise level is known, but the noise is invented. A *live* model
+   (`google/gemma-4-e4b`) is realistic but slow. They are reported separately and never averaged. Scripted noise
+   0.2 is the scripted main condition. If live results exist they are the headline.
+2. **Test statistic**, chosen on development data. The first version compared the largest gap over columns. The
+   current one scores each column against its own spread first (Westfall-Young min-p). Exact step at n = 5 on
+   development data went from 0.761 to 0.781, and per-scenario false alarms stayed at 0.010 (20 draws).
+3. **Shadow's answer counts as right if either side's turn matches the true step**, and reply wording is replaced by
+   a constant, since firstfork ignores it too.
