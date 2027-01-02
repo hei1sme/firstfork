@@ -2,6 +2,10 @@
 
 # firstfork
 
+[![Tests](https://github.com/hei1sme/firstfork/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hei1sme/firstfork/actions/workflows/ci.yml)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-214CE8)
+[![Code license: MIT](https://img.shields.io/badge/code-MIT-214CE8)](LICENSE)
+
 You changed a prompt, a model or a tool. Is the agent worse now, and where did it start to behave differently?
 
 One run of each version cannot tell you, because an agent varies from run to run. firstfork compares **repeated
