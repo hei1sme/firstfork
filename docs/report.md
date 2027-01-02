@@ -9,16 +9,22 @@ model with invented noise gives a larger second set. The two are never averaged.
 
 ## Short answer
 
+- **With five trials per version**, firstfork named the exact step in <!--live-heldout:exact-all5-->31.5%<!--/--> of
+  <!--live-heldout:all-pairs-->82<!--/--> live held-out pairs where the fault fired
+  (95% interval <!--live-heldout:exact-all5-range-->23.8% to 39.8%<!--/-->), with
+  <!--live-heldout:false_alarm_scenario5-->0.7%<!--/--> false alarms per scenario. For faults that change a recorded step,
+  it was exact on <!--live-heldout:exact_step5-->40%<!--/--> of <!--live-heldout:pairs-->64<!--/--> pairs
+  (95% interval <!--live-heldout:exact_step5-range-->31% to 49%<!--/-->). The step comparison ignores reply text by
+  design, so reply-only faults count as misses.
 - For **one scenario**, four trials per version is the least that can flag anything, and it is enough only if the
   change happens every time. A change that hits half of B's runs needs about <!--plan50-->12<!--/-->; one that hits 10% needs
   about <!--plan10-->78<!--/-->.
 - For **a suite of 20 scenarios**, three trials per version were enough to notice that *something* changed, in at
   least 90% of draws, for every fault that altered a step. Locating it in a given scenario still took more.
-- **When firstfork named a step, it was almost always right** (<!--live-heldout:exact_when_detected5-->98.9%<!--/--> at five trials). Its
-  weakness is silence: at five trials it named the exact step for only <!--live-heldout:exact_step5-->40%<!--/--> of fault and scenario pairs.
-  Most misses are faults that happened only in some runs. Where the fault happened in at least 90% of runs, it found
-  the exact step <!--live-heldout:steady5-->96%<!--/--> of the time.
-- **Comparing one pair of runs names the right step more often** (<!--live-heldout:mismatch-exact-->61%<!--/-->), but "finds" a change between identical
+- For faults that change a recorded step, firstfork was right <!--live-heldout:exact_when_detected5-->98.9%<!--/--> of
+  the time when it named a step at five trials. Where the fault happened in at least 90% of runs, it found the exact
+  step <!--live-heldout:steady5-->96%<!--/--> of the time.
+- For that subset, **comparing one pair of runs names the right step more often** (<!--live-heldout:mismatch-exact-->61%<!--/-->), but "finds" a change between identical
   versions <!--live-heldout:mismatch-false-alarm-->31%<!--/--> of the time.
 - **Steps do not always beat pass or fail.** Across the whole suite, pass or fail noticed every fault its check can
   see at two trials in most draws, earlier than the steps did. Steps add the location, and the faults that the check
@@ -69,18 +75,19 @@ All faults and scenarios here were held out.
 ### One scenario at a time
 
 <!--live-heldout:trials-->
-| Trials per version | Detected | Exact step | Pass/fail alone | False alarm, scenario | False alarm, suite |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 2 | 0% | 0% (0% to 0%) | 0% | 0.0% | 1.0% |
-| 3 | 0% | 0% (0% to 0%) | 21% | 0.0% | 4.0% |
-| 4 | 27% | 26% (18% to 35%) | 17% | 0.2% | 4.0% |
-| 5 | 41% | 40% (31% to 49%) | 26% | 0.7% | 3.5% |
-| 6 | 38% | 37% (28% to 46%) | 34% | 0.4% | 3.5% |
-| 8 | 57% | 57% (47% to 66%) | 48% | 1.0% | 5.5% |
-| 10 | 72% | 72% (62% to 80%) | 60% | 1.0% | 7.0% |
+| Trials per version | Exact step, all fired pairs | Detected | Exact step, faults that change a recorded step | Pass/fail alone | False alarm, scenario | False alarm, suite |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 0.0% (0.0% to 0.0%) | 0% | 0% (0% to 0%) | 0% | 0.0% | 1.0% |
+| 3 | 0.0% (0.0% to 0.0%) | 0% | 0% (0% to 0%) | 21% | 0.0% | 4.0% |
+| 4 | 20.6% (14.0% to 27.7%) | 27% | 26% (18% to 35%) | 17% | 0.2% | 4.0% |
+| 5 | 31.5% (23.8% to 39.8%) | 41% | 40% (31% to 49%) | 26% | 0.7% | 3.5% |
+| 6 | 28.9% (20.8% to 37.5%) | 38% | 37% (28% to 46%) | 34% | 0.4% | 3.5% |
+| 8 | 44.1% (35.1% to 53.1%) | 57% | 57% (47% to 66%) | 48% | 1.0% | 5.5% |
+| 10 | 56.0% (46.6% to 65.5%) | 72% | 72% (62% to 80%) | 60% | 1.0% | 7.0% |
 <!--/-->
 
-Averages over <!--live-heldout:pairs-->64<!--/--> fault and scenario pairs, 40 random draws each; false alarms use 200 draws of two
+Each pair uses 40 random draws. "Detected" and "Pass/fail alone" use the subset of
+<!--live-heldout:pairs-->64<!--/--> pairs with faults that change a recorded step. False alarms use 200 draws of two
 groups from the same clean agent. Ranges are 95% bootstrap intervals over pairs. "Pass/fail alone" is a one-sided Fisher
 test, which can reach 0.05 with three trials, while the two-sided step test needs four.
 
@@ -97,8 +104,8 @@ possible. If A never varies, a fault must appear in at least four of B's five ru
 | under 50% | 19 | 2% | 4% | 8% | 20% |
 <!--/-->
 
-Share of draws with the exact step. Some faults act in only 50% to 70% of runs by design. Others need a call that the
-model makes only sometimes.
+Share of draws with the exact step for faults that change a recorded step. Some faults act in only 50% to 70% of runs
+by design. Others need a call that the model makes only sometimes.
 
 The same relation, calculated for the best case where A never varies:
 
@@ -156,7 +163,7 @@ fail gave the verdict "worse".
 ### Against comparing one pair of runs
 
 <!--live-heldout:baselines-->
-| Method | Exact step, all faults | Exact step, faults in a model turn | False alarm |
+| Method | Exact step, faults that change a recorded step | Exact step, faults in a model turn | False alarm |
 | --- | ---: | ---: | ---: |
 | firstfork, 5 runs per version | 40% | 45% | 0.7% |
 | First mismatch, 1 run per version | 61% | 61% | 30.8% |
@@ -174,24 +181,28 @@ counted as right if either side's turn matched.
 
 ## Results with the scripted model
 
-Same scenarios and faults, larger pools, and noise that was chosen instead of observed. The pattern is the same: few
-false alarms, the right step when one is named, and silence for faults that are rare.
+At noise 0.2 and five trials per version, firstfork named the exact step in
+<!--scripted-heldout-noise0.2:exact-all5-->31.6%<!--/--> of <!--scripted-heldout-noise0.2:all-pairs-->97<!--/--> fired pairs
+(95% interval <!--scripted-heldout-noise0.2:exact-all5-range-->24.7% to 39.2%<!--/-->), with
+<!--scripted-heldout-noise0.2:false_alarm_scenario5-->1.1%<!--/--> false alarms per scenario. For faults that change a
+recorded step, it was exact on <!--scripted-heldout-noise0.2:exact_step5-->37%<!--/--> of
+<!--scripted-heldout-noise0.2:pairs-->82<!--/--> pairs (95% interval <!--scripted-heldout-noise0.2:exact_step5-range-->29% to 46%<!--/-->).
 
 ### One scenario at a time
 
 <!--scripted-heldout-noise0.2:trials-->
-| Trials per version | Detected | Exact step | Pass/fail alone | False alarm, scenario | False alarm, suite |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 2 | 0% | 0% (0% to 0%) | 0% | 0.0% | 3.5% |
-| 3 | 0% | 0% (0% to 0%) | 21% | 0.0% | 3.5% |
-| 4 | 25% | 25% (18% to 32%) | 19% | 0.4% | 5.5% |
-| 5 | 38% | 37% (29% to 46%) | 26% | 1.1% | 4.0% |
-| 6 | 36% | 35% (27% to 44%) | 32% | 0.3% | 4.0% |
-| 8 | 53% | 52% (44% to 60%) | 41% | 1.2% | 5.5% |
-| 10 | 64% | 63% (54% to 71%) | 47% | 1.5% | 4.5% |
+| Trials per version | Exact step, all fired pairs | Detected | Exact step, faults that change a recorded step | Pass/fail alone | False alarm, scenario | False alarm, suite |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 0.0% (0.0% to 0.0%) | 0% | 0% (0% to 0%) | 0% | 0.0% | 3.5% |
+| 3 | 0.0% (0.0% to 0.0%) | 0% | 0% (0% to 0%) | 21% | 0.0% | 3.5% |
+| 4 | 20.8% (15.1% to 27.2%) | 25% | 25% (18% to 32%) | 19% | 0.4% | 5.5% |
+| 5 | 31.6% (24.7% to 39.2%) | 38% | 37% (29% to 46%) | 26% | 1.1% | 4.0% |
+| 6 | 29.8% (22.8% to 37.5%) | 36% | 35% (27% to 44%) | 32% | 0.3% | 4.0% |
+| 8 | 43.9% (36.2% to 51.8%) | 53% | 52% (44% to 60%) | 41% | 1.2% | 5.5% |
+| 10 | 53.0% (44.6% to 61.3%) | 64% | 63% (54% to 71%) | 47% | 1.5% | 4.5% |
 <!--/-->
 
-Averages over <!--scripted-heldout-noise0.2:pairs-->82<!--/--> pairs, with the same draws as above.
+The columns use the same definitions and draws as in the live table.
 
 ### How often the fault happens matters most
 
@@ -203,7 +214,8 @@ Averages over <!--scripted-heldout-noise0.2:pairs-->82<!--/--> pairs, with the s
 | under 50% | 29 | 2% | 4% | 8% | 15% |
 <!--/-->
 
-Some faults can act only when the scripted model makes an unrequested call, which is rare.
+This table covers faults that change a recorded step. Some faults can act only when the scripted model makes an
+unrequested call, which is rare.
 
 ### Per fault, at five trials
 
@@ -237,7 +249,7 @@ Some faults can act only when the scripted model makes an unrequested call, whic
 ### Against comparing one pair of runs
 
 <!--scripted-heldout-noise0.2:baselines-->
-| Method | Exact step, all faults | Exact step, faults in a model turn | False alarm |
+| Method | Exact step, faults that change a recorded step | Exact step, faults in a model turn | False alarm |
 | --- | ---: | ---: | ---: |
 | firstfork, 5 runs per version | 37% | 45% | 1.1% |
 | First mismatch, 1 run per version | 49% | 48% | 51.0% |
@@ -249,19 +261,19 @@ Some faults can act only when the scripted model makes an unrequested call, whic
 No noise:
 
 <!--scripted-heldout-noise0:trials-->
-| Trials per version | Detected | Exact step | Pass/fail alone | False alarm, scenario | False alarm, suite |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 2 | 0% | 0% (0% to 0%) | 0% | 0.0% | 0.0% |
-| 3 | 0% | 0% (0% to 0%) | 27% | 0.0% | 0.0% |
-| 4 | 37% | 37% (27% to 47%) | 24% | 0.0% | 0.0% |
-| 5 | 50% | 50% (41% to 59%) | 33% | 0.0% | 0.0% |
-| 6 | 43% | 43% (34% to 53%) | 41% | 0.0% | 0.0% |
-| 8 | 67% | 67% (59% to 74%) | 53% | 0.0% | 0.0% |
-| 10 | 83% | 83% (77% to 88%) | 60% | 0.0% | 0.0% |
+| Trials per version | Exact step, all fired pairs | Detected | Exact step, faults that change a recorded step | Pass/fail alone | False alarm, scenario | False alarm, suite |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 0.0% (0.0% to 0.0%) | 0% | 0% (0% to 0%) | 0% | 0.0% | 0.0% |
+| 3 | 0.0% (0.0% to 0.0%) | 0% | 0% (0% to 0%) | 27% | 0.0% | 0.0% |
+| 4 | 29.6% (21.0% to 39.2%) | 37% | 37% (27% to 47%) | 24% | 0.0% | 0.0% |
+| 5 | 40.9% (32.2% to 50.0%) | 50% | 50% (41% to 59%) | 33% | 0.0% | 0.0% |
+| 6 | 35.0% (26.3% to 44.5%) | 43% | 43% (34% to 53%) | 41% | 0.0% | 0.0% |
+| 8 | 53.9% (45.3% to 62.6%) | 67% | 67% (59% to 74%) | 53% | 0.0% | 0.0% |
+| 10 | 67.0% (58.1% to 75.5%) | 83% | 83% (77% to 88%) | 60% | 0.0% | 0.0% |
 <!--/-->
 
 <!--scripted-heldout-noise0:baselines-->
-| Method | Exact step, all faults | Exact step, faults in a model turn | False alarm |
+| Method | Exact step, faults that change a recorded step | Exact step, faults in a model turn | False alarm |
 | --- | ---: | ---: | ---: |
 | firstfork, 5 runs per version | 50% | 57% | 0.0% |
 | First mismatch, 1 run per version | 69% | 72% | 0.0% |
@@ -271,19 +283,19 @@ No noise:
 Noise 0.4:
 
 <!--scripted-heldout-noise0.4:trials-->
-| Trials per version | Detected | Exact step | Pass/fail alone | False alarm, scenario | False alarm, suite |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 2 | 0% | 0% (0% to 0%) | 0% | 0.0% | 3.0% |
-| 3 | 0% | 0% (0% to 0%) | 21% | 0.0% | 4.0% |
-| 4 | 18% | 17% (12% to 22%) | 19% | 1.0% | 6.5% |
-| 5 | 31% | 30% (22% to 38%) | 25% | 1.8% | 5.0% |
-| 6 | 34% | 32% (24% to 41%) | 31% | 1.1% | 4.5% |
-| 8 | 51% | 49% (41% to 57%) | 40% | 2.5% | 6.5% |
-| 10 | 59% | 57% (49% to 65%) | 46% | 2.3% | 5.0% |
+| Trials per version | Exact step, all fired pairs | Detected | Exact step, faults that change a recorded step | Pass/fail alone | False alarm, scenario | False alarm, suite |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 0.0% (0.0% to 0.0%) | 0% | 0% (0% to 0%) | 0% | 0.0% | 3.0% |
+| 3 | 0.0% (0.0% to 0.0%) | 0% | 0% (0% to 0%) | 21% | 0.0% | 4.0% |
+| 4 | 14.4% (10.3% to 18.6%) | 18% | 17% (12% to 22%) | 19% | 1.0% | 6.5% |
+| 5 | 25.4% (18.6% to 32.4%) | 31% | 30% (22% to 38%) | 25% | 1.8% | 5.0% |
+| 6 | 27.3% (20.3% to 34.4%) | 34% | 32% (24% to 41%) | 31% | 1.1% | 4.5% |
+| 8 | 41.8% (34.3% to 49.6%) | 51% | 49% (41% to 57%) | 40% | 2.5% | 6.5% |
+| 10 | 48.5% (40.5% to 56.4%) | 59% | 57% (49% to 65%) | 46% | 2.3% | 5.0% |
 <!--/-->
 
 <!--scripted-heldout-noise0.4:baselines-->
-| Method | Exact step, all faults | Exact step, faults in a model turn | False alarm |
+| Method | Exact step, faults that change a recorded step | Exact step, faults in a model turn | False alarm |
 | --- | ---: | ---: | ---: |
 | firstfork, 5 runs per version | 30% | 36% | 1.8% |
 | First mismatch, 1 run per version | 47% | 43% | 69.0% |
@@ -293,7 +305,7 @@ Noise 0.4:
 ## What did not work
 
 - **Development results were too optimistic.** Exact step at five trials was <!--scripted-development-noise0.2:exact_step5-->78%<!--/--> on development
-  data and <!--scripted-heldout-noise0.2:exact_step5-->37%<!--/--> on held-out data. The development faults mostly happened in every run.
+  data and <!--scripted-heldout-noise0.2:exact-all5-->31.6%<!--/--> on held-out data. The development faults mostly happened in every run.
 - **Without noise, the simple method wins.** If the agent always does the same thing, the first mismatch between two
   runs is the answer. Repeated trials only cost time.
 - **The first suite test was wrong.** It added up scores that were all close to 1 and lost a clear signal. Development

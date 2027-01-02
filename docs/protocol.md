@@ -75,7 +75,7 @@ easier or harder to find than real ones.
 
 ## Changes after this version
 
-All of these were made before any held-out result was produced.
+Items 1–7 were made before any held-out result was produced.
 
 1. **Two sources of runs.** The first version did not say which model drives the agent. A *scripted* model follows a
    fixed script per scenario and adds random rewording and extra steps, at noise 0, 0.2 and 0.4. It is
@@ -104,3 +104,14 @@ All of these were made before any held-out result was produced.
    twice, either copy can be called the extra one. Our true step is the second copy; Shadow usually names the first and
    is counted wrong. This fault is only in the development set, so held-out numbers are not affected, and no
    development number for Shadow is quoted in the report.
+8. **2 January 2027, correction after publication.** The scorer left out reply-only faults from the main number.
+   The step comparison ignores reply text by design. These pairs now count as misses in exact step over all held-out
+   pairs where the fault fired. The published rates are kept for faults that change a recorded step. At five trials
+   per version, with 95% bootstrap intervals over pairs:
+
+   | Runs | Published subset | All fired pairs |
+   |---|---|---|
+   | Live | 40% of 64 (31% to 49%) | 31.5% of 82 (23.8% to 39.8%) |
+   | Scripted, noise 0.2 | 37% of 82 (29% to 46%) | 31.6% of 97 (24.7% to 39.2%) |
+   | Scripted, noise 0 | 50% of 64 (41% to 59%) | 40.9% of 79 (32.2% to 50.0%) |
+   | Scripted, noise 0.4 | 30% of 84 (22% to 38%) | 25.4% of 99 (18.6% to 32.4%) |

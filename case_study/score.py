@@ -23,6 +23,7 @@ from firstfork.traces import load
 
 SIZES = (2, 3, 4, 5, 6, 8, 10)
 CLEAN = "clean"
+REPLY_TEXT = "reply text"  # the step comparison ignores this field
 IN_MODEL_TURN = {"extra", "name", "args"}  # what a tool that only reads model turns can see
 DATA: dict = {}
 
@@ -79,6 +80,11 @@ def with_interval(per_pair: list[float], seed: int = 0) -> dict:
     means = np.random.default_rng(seed).choice(x, size=(4000, len(x))).mean(axis=1)
     low, high = np.quantile(means, [0.025, 0.975])
     return {"value": round(float(x.mean()), 4), "low": round(float(low), 4), "high": round(float(high), 4)}
+
+
+def exact_step_all(each_pair: list[dict], n: int | str) -> dict:
+    """Include every fired pair. A reply-only fault has no recorded step to locate."""
+    return with_interval([0.0 if p["field"] == REPLY_TEXT else p["exact"][n] for p in each_pair])
 
 
 def summarise(hits: dict[tuple, list], truth: dict[tuple, tuple]) -> dict:
@@ -148,7 +154,7 @@ def main() -> None:
                 truth[fault, scenario] = Counter(fired).most_common(1)[0][0]
             else:
                 silent.add((fault, scenario))
-    hidden = [p for p in truth if truth[p][1] == "reply text"]  # nothing recorded changes: scored apart
+    hidden = [p for p in truth if truth[p][1] == REPLY_TEXT]
     pairs = [p for p in truth if p not in hidden]
     versions = [v for v in DATA["runs"] if v == CLEAN or any(f == v for f, _ in truth)]
 
@@ -214,12 +220,15 @@ def main() -> None:
         ],
         "single_pair_baselines": score_single_pairs(pairs, truth, o.draws, o.shadow_python),
     }
+    for n, r in by_n.items():
+        r["exact_step_all"] = exact_step_all(report["each_pair"], n)
     o.out.parent.mkdir(parents=True, exist_ok=True)
     o.out.write_text(json.dumps(report, indent=1) + "\n")
-    print("n   detect  exact  exact|det  outcome-only  FA/scenario  FA/suite  false worse")
+    print("n   exact (all)  exact (recorded step)  detect  exact|det  outcome-only  FA/scenario  FA/suite  false worse")
     for n, r in by_n.items():
         print(
-            f"{n:<3} {r['detection']['value']:.3f}   {r['exact_step']['value']:.3f}  "
+            f"{n:<3} {r['exact_step_all']['value']:.3f}        {r['exact_step']['value']:.3f}                  "
+            f"{r['detection']['value']:.3f}   "
             f"{r['exact_when_detected'] or 0:.3f}      {r['outcome_only_detection']['value']:.3f}         "
             f"{r['false_alarm_scenario']:.3f}        {r['false_alarm_suite']:.3f}     {r['false_worse_verdict']:.3f}"
         )

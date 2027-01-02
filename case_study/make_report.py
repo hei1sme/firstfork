@@ -13,6 +13,8 @@ from pathlib import Path
 
 from firstfork.stats import trials_for
 
+from score import exact_step_all
+
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "case_study" / "results"
 DOCUMENTS = [ROOT / "README.md", ROOT / "docs" / "report.md"]
@@ -31,8 +33,12 @@ def pct(x: float | None, digits: int = 0) -> str:
     return "n/a" if x is None else f"{100 * x:.{digits}f}%"
 
 
-def ranged(m: dict) -> str:
-    return f"{pct(m['value'])} ({pct(m['low'])} to {pct(m['high'])})"
+def interval(m: dict, digits: int = 0) -> str:
+    return f"{pct(m['low'], digits)} to {pct(m['high'], digits)}"
+
+
+def ranged(m: dict, digits: int = 0) -> str:
+    return f"{pct(m['value'], digits)} ({interval(m, digits)})"
 
 
 def grid(header: list[str], rows: list[list[str]]) -> str:
@@ -40,12 +46,13 @@ def grid(header: list[str], rows: list[list[str]]) -> str:
     return "\n" + "\n".join("| " + " | ".join(r) + " |" for r in lines) + "\n"
 
 
-def by_trials(result: dict) -> str:
+def by_trials(result: dict, all_exact: dict) -> str:
     return grid(
         [
             "Trials per version",
+            "Exact step, all fired pairs",
             "Detected",
-            "Exact step",
+            "Exact step, faults that change a recorded step",
             "Pass/fail alone",
             "False alarm, scenario",
             "False alarm, suite",
@@ -53,6 +60,7 @@ def by_trials(result: dict) -> str:
         [
             [
                 n,
+                ranged(all_exact[n], 1),
                 pct(r["detection"]["value"]),
                 ranged(r["exact_step"]),
                 pct(r["outcome_only_detection"]["value"]),
@@ -145,26 +153,33 @@ def baselines(result: dict, n: str = "5") -> str:
                 pct(single["shadow"]["false_alarm"], 1),
             ]
         )
-    return grid(["Method", "Exact step, all faults", "Exact step, faults in a model turn", "False alarm"], rows)
+    return grid(
+        ["Method", "Exact step, faults that change a recorded step", "Exact step, faults in a model turn", "False alarm"],
+        rows,
+    )
 
 
 def values() -> dict[str, str]:
     out = {"planning": planning()} | {f"plan{round(r * 100)}": str(trials_for(r)) for r in (1.0, 0.7, 0.5, 0.3, 0.1)}
     for path in sorted(RESULTS.glob("*.json")):
         result, name = json.loads(path.read_text()), path.stem
-        out |= {f"{name}:trials": by_trials(result), f"{name}:baselines": baselines(result)}
+        all_exact = {n: exact_step_all(result["each_pair"], n) for n in result["by_trials"]}
+        out |= {f"{name}:trials": by_trials(result, all_exact), f"{name}:baselines": baselines(result)}
         out |= {f"{name}:firing": by_firing(result), f"{name}:suite": suite_level(result)}
         out |= {f"{name}:faults{n}": by_fault(result, n) for n in result["by_trials"]}
         out[f"{name}:pairs"] = str(result["pairs"])
+        out[f"{name}:all-pairs"] = str(len(result["each_pair"]))
         out[f"{name}:mismatch-false-alarm"] = pct(result["single_pair_baselines"]["first_mismatch"]["false_alarm"])
         out[f"{name}:mismatch-exact"] = pct(result["single_pair_baselines"]["first_mismatch"]["exact_step"]["value"])
         steady = band(result, 0.9, 1.01)
         out[f"{name}:steady5"] = pct(sum(p["exact"]["5"] for p in steady) / len(steady))
         out[f"{name}:steady-pairs"] = str(len(steady))
         for n, r in result["by_trials"].items():
+            out[f"{name}:exact-all{n}"] = pct(all_exact[n]["value"], 1)
+            out[f"{name}:exact-all{n}-range"] = interval(all_exact[n], 1)
             for key in ("detection", "exact_step", "outcome_only_detection"):
                 out[f"{name}:{key}{n}"] = pct(r[key]["value"])
-                out[f"{name}:{key}{n}-range"] = f"{pct(r[key]['low'])} to {pct(r[key]['high'])}"
+                out[f"{name}:{key}{n}-range"] = interval(r[key])
             for key in ("false_alarm_scenario", "false_alarm_suite", "exact_when_detected"):
                 out[f"{name}:{key}{n}"] = pct(r[key], 1)
     return out

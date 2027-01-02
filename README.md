@@ -27,21 +27,30 @@ time limit. The runs come from a scripted model, not a real one. The command exi
 
 ## Result
 
-With 5 runs per version, firstfork named the exact faulty step in **<!--live-heldout:exact_step5-->40%<!--/-->** of
-<!--live-heldout:pairs-->64<!--/--> held-out fault and scenario pairs (95% interval <!--live-heldout:exact_step5-range-->31% to 49%<!--/-->). When both
-versions were identical, it flagged <!--live-heldout:false_alarm_scenario5-->0.7%<!--/--> of scenarios.
+With 5 runs per version, firstfork named the exact faulty step in **<!--live-heldout:exact-all5-->31.5%<!--/-->** of
+<!--live-heldout:all-pairs-->82<!--/--> held-out fault and scenario pairs where the fault fired
+(95% interval <!--live-heldout:exact-all5-range-->23.8% to 39.8%<!--/-->). When both versions were identical, it flagged
+<!--live-heldout:false_alarm_scenario5-->0.7%<!--/--> of scenarios.
 
-So it is quiet rather than wrong: when it named a step, the step was right <!--live-heldout:exact_when_detected5-->98.9%<!--/--> of the time.
-Most misses are faults that happen only in some runs. For the <!--live-heldout:steady-pairs-->16<!--/--> pairs where the fault happened in at least
+For faults that change a recorded step, it was exact on <!--live-heldout:exact_step5-->40%<!--/--> of
+<!--live-heldout:pairs-->64<!--/--> pairs (95% interval <!--live-heldout:exact_step5-range-->31% to 49%<!--/-->).
+The step comparison ignores reply text by design, so reply-only faults count as misses.
+In the recorded-step subset, when it named a step, the step was right <!--live-heldout:exact_when_detected5-->98.9%<!--/--> of the time.
+For the <!--live-heldout:steady-pairs-->16<!--/--> pairs in that subset where the fault happened in at least
 90% of runs, it found the exact step <!--live-heldout:steady5-->96%<!--/--> of the time. A change in half of B's runs needs about
 <!--plan50-->12<!--/--> trials (`firstfork plan --rate 0.5`).
 
-Comparing just one run of each version names the right step more often (<!--live-heldout:mismatch-exact-->61%<!--/-->), but it also reports a
+For faults that change a recorded step, comparing just one run of each version names the right step more often
+(<!--live-heldout:mismatch-exact-->61%<!--/-->), but it also reports a
 difference in <!--live-heldout:mismatch-false-alarm-->31%<!--/--> of comparisons between identical versions.
 
 These numbers come from 2,160 runs of a small recipe agent driven by a real local model, `google/gemma-4-e4b`, with
-faults injected on purpose. A larger set with a scripted model gave close results
-(<!--scripted-heldout-noise0.2:exact_step5-->37%<!--/--> exact, <!--scripted-heldout-noise0.2:false_alarm_scenario5-->1.1%<!--/--> false alarms).
+faults injected on purpose. With a scripted model at noise 0.2, firstfork was exact on
+<!--scripted-heldout-noise0.2:exact-all5-->31.6%<!--/--> of <!--scripted-heldout-noise0.2:all-pairs-->97<!--/--> fired pairs
+(95% interval <!--scripted-heldout-noise0.2:exact-all5-range-->24.7% to 39.2%<!--/-->), with
+<!--scripted-heldout-noise0.2:false_alarm_scenario5-->1.1%<!--/--> false alarms per scenario. For faults that change a
+recorded step, it was exact on <!--scripted-heldout-noise0.2:exact_step5-->37%<!--/--> of
+<!--scripted-heldout-noise0.2:pairs-->82<!--/--> pairs.
 
 | | |
 |---|---|
