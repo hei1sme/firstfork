@@ -11,9 +11,9 @@ import re
 import sys
 from pathlib import Path
 
-from firstfork.stats import trials_for
-
 from score import exact_step_all
+
+from firstfork.stats import trials_for
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "case_study" / "results"
@@ -154,7 +154,12 @@ def baselines(result: dict, n: str = "5") -> str:
             ]
         )
     return grid(
-        ["Method", "Exact step, faults that change a recorded step", "Exact step, faults in a model turn", "False alarm"],
+        [
+            "Method",
+            "Exact step, faults that change a recorded step",
+            "Exact step, faults in a model turn",
+            "False alarm",
+        ],
         rows,
     )
 
